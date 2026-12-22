@@ -412,7 +412,90 @@ const marketBase={Eisen:50,Holz:40,Öl:70,Stahl:85,Nahrung:45};
 function initForeign(){if(!foreignState.countries||typeof foreignState.countries!=='object')foreignState.countries={};if(!Array.isArray(foreignState.news))foreignState.news=[];for(let [name,p] of Object.entries(foreignProfiles)){let c=foreignState.countries[name]||{};foreignState.countries[name]={population:p[3],treasury:p[4],stability:p[5],security:p[6],industry:45,reserve:100,policy:'Stabilisierung',lastTrade:-1,...c}}}
 initForeign();
 function foreignNews(name,msg){foreignState.news.push({turn,name,msg});foreignState.news=foreignState.news.slice(-44)}
-function foreignRound(){if(foreignState.lastRound===turn)return;foreignState.lastRound=turn;for(let [name,c] of Object.entries(foreignState.countries)){let p=foreignProfiles[name];c.treasury+=Math.round(90+c.industry*2+(tradeActive(name)?45:0));c.reserve=foreignClamp(c.reserve+Math.round(c.industry/10)-5,0,240);let policy;
+// Phase 2: national decision-making for the open-ended sandbox. Each government
+// evaluates its own needs and budget; it never spends Veyra's resources or signs
+// a treaty on Veyra's behalf. The eight-round campaign keeps its legacy balance.
+const governmentProfiles={
+ Orvannis:{goal:'Handelsmacht',industry:13,trade:24,reserve:7,defence:4,social:6},
+ Terenza:{goal:'Versorgungssicherheit',industry:5,trade:9,reserve:24,defence:2,social:16},
+ Solkar:{goal:'Energie und Souveränität',industry:18,trade:6,reserve:14,defence:22,social:4},
+ Kaldor:{goal:'Rohstoffexport',industry:22,trade:12,reserve:12,defence:13,social:4},
+ Marovia:{goal:'Internationale Handelsdrehscheibe',industry:12,trade:25,reserve:11,defence:7,social:7},
+ Edras:{goal:'Technologische Entwicklung',industry:27,trade:15,reserve:6,defence:5,social:10},
+ Nymara:{goal:'Ernährung und Wohlfahrt',industry:4,trade:9,reserve:25,defence:3,social:22},
+ Avarin:{goal:'Handelsnetz und Diplomatie',industry:10,trade:28,reserve:7,defence:3,social:12},
+ Darsen:{goal:'Industrie und Sicherheit',industry:25,trade:5,reserve:11,defence:21,social:5},
+ Belvar:{goal:'Rohstoffindustrie',industry:23,trade:10,reserve:14,defence:13,social:6},
+ Qereth:{goal:'Energieexport und Stabilität',industry:16,trade:15,reserve:18,defence:15,social:8}
+};
+const nationalActions={
+ social:{label:'Sozialprogramm',cost:110,why:'Innenpolitische Stabilität verbessern'},
+ reserve:{label:'Versorgung sichern',cost:90,why:'Strategische Warenreserven auffüllen'},
+ defence:{label:'Verteidigungsbudget',cost:130,why:'Auf militärischen oder diplomatischen Druck reagieren'},
+ industry:{label:'Industrieinvestition',cost:250,why:'Die langfristige Produktionsleistung erhöhen'},
+ trade:{label:'Diplomatische Annäherung',cost:70,why:'Beziehungen und künftige Handelsmöglichkeiten verbessern'},
+ consolidate:{label:'Haushalt konsolidieren',cost:0,why:'Die Staatskasse schonen und Stabilität sichern'}
+};
+function nationalContext(name){
+ const a=foreignState.agreements[name],war=!!commandState.conflicts[name]?.active;
+ const tension=Math.max(0,...Object.values(foreignState.disputes).filter(d=>d.a===name||d.b===name).map(d=>Number(d.tension)||0));
+ return {war,embargo:!!a?.embargo,allied:!!a?.alliance,peace:!!a?.peace,relation:relations[name],tension,influence:commandState.regions[name]?.influence||0};
+}
+function nationalDecision(name,c,ctx){
+ const p=governmentProfiles[name],last=c.strategy?.action;
+ const threat=(ctx.war?38:0)+(ctx.embargo?8:0)+Math.max(0,45-ctx.relation)*.7+ctx.tension*.25+ctx.influence*.32-(ctx.allied?15:ctx.peace?8:0);
+ const score={
+  social:p.social+Math.max(0,72-c.stability)*2.4+(c.stability<40?40:0),
+  reserve:p.reserve+Math.max(0,100-c.reserve)*1.1+(c.reserve<40?65:0)+(ctx.embargo?20:0)+(ctx.war?12:0),
+  defence:p.defence+Math.max(0,45+threat*.55-c.security)*1.4+Math.max(0,threat)*.7,
+  industry:p.industry+Math.max(0,85-c.industry)*.75-(ctx.war?35:0),
+  trade:p.trade+Math.max(0,85-ctx.relation)*.65+(c.reserve<80?10:0),
+  consolidate:12+Math.max(0,500-c.treasury)*.13
+ };
+ // Avoid spending on saturated indicators. Keep a liquidity buffer, except for
+ // urgent social, supply and defensive needs. A recent decision is less attractive.
+ const eligible={social:c.stability<98,reserve:c.reserve<220,defence:c.security<95,industry:c.industry<97,trade:!ctx.war&&!ctx.embargo&&ctx.relation<90,consolidate:true};
+ const emergency={social:c.stability<40,reserve:c.reserve<40,defence:ctx.war&&c.security<50};
+ return Object.keys(nationalActions).filter(k=>eligible[k]&&c.treasury>=nationalActions[k].cost+(k==='consolidate'||emergency[k]?0:150))
+  .sort((a,b)=>(score[b]-(last===b&&b!=='consolidate'&&!emergency[b]?9:0))-(score[a]-(last===a&&a!=='consolidate'&&!emergency[a]?9:0)))[0]||'consolidate';
+}
+function strategicForeignRound(name,c){
+ const ctx=nationalContext(name),activeTrade=tradeActive(name);
+ // Embargo and conflicts remove trade income and reduce supply; no automatic
+ // attacks, annexations or changes to existing treaties in this phase.
+ c.treasury+=Math.round(90+c.industry*2+(activeTrade?45:0)-(ctx.war?35:0));
+ c.reserve=foreignClamp(c.reserve+Math.round(c.industry/10)-5-(ctx.embargo?5:0)-(ctx.war?4:0),0,240);
+ const k=nationalDecision(name,c,ctx),a=nationalActions[k];c.treasury-=a.cost;
+ if(k==='social')c.stability+=6;
+ if(k==='reserve')c.reserve+=24;
+ if(k==='defence'){c.security+=4;c.reserve-=3}
+ if(k==='industry'){c.industry+=4;c.reserve-=5}
+ if(k==='trade'){relations[name]=foreignClamp(relations[name]+3,0,100);c.stability+=1}
+ if(k==='consolidate')c.stability+=1;
+ if(c.policy!==a.label)foreignNews(name,a.label+' beschlossen.');
+ c.policy=a.label;c.strategy={turn,action:k};
+ c.stability=foreignClamp(c.stability-(c.reserve<30?2:0)-(ctx.war?1:0),0,100);
+ c.security=foreignClamp(c.security,0,100);c.industry=foreignClamp(c.industry,0,100);
+ c.reserve=foreignClamp(c.reserve,0,240);c.population=Math.max(0,Math.round(c.population*(1+(c.stability-50)/10000)));
+ c.treasury=foreignClamp(c.treasury,0,1000000);
+}
+function strategySummary(name){
+ const c=foreignState.countries[name],p=governmentProfiles[name],a=nationalActions[c.strategy?.action];
+ const ctx=nationalContext(name),pressure=ctx.war?'Aktiver Konflikt':ctx.embargo?'Handelsembargo':ctx.tension>=50?'Internationale Spannungen':ctx.relation<40?'Belastete Beziehungen':'Kein akuter Konflikt';
+ return '<p><b>Langfristiges Ziel:</b> '+p.goal+'<br><b>Aktuelle Lage:</b> '+pressure+'<br><b>Letzte Entscheidung:</b> '+(a?a.label+' · Runde '+Number(c.strategy.turn)+'<br>'+a.why+' · '+a.cost+' Geld':'Noch keine Entscheidung in Phase 2. Runde beenden.')+'</p>';
+}
+function strategicOffers(){
+ // One offer per third round globally, chosen by prospective mutual benefit.
+ // Existing conditions and the player's explicit ratification still apply.
+ const choices=[];
+ for(const [n,c] of Object.entries(foreignState.countries))for(const k of ['alliance','peace','trade']){
+  if(treatyCondition(n,k)||foreignState.proposals.some(p=>p.n===n&&p.k===k&&(['waiting','ready'].includes(p.status)||p.expires>turn-3)))continue;
+  const p=governmentProfiles[n],score=relations[n]+(k==='trade'?p.trade+Math.max(0,100-c.reserve)*.2:k==='peace'?p.defence+15:p.trade*.5+25);
+  choices.push({n,k,score});
+ }
+ choices.sort((a,b)=>b.score-a.score);if(choices.length)negotiation(choices[0].n,choices[0].k,true);
+}
+function foreignRound(){if(foreignState.lastRound===turn)return;foreignState.lastRound=turn;for(let [name,c] of Object.entries(foreignState.countries)){if(free){strategicForeignRound(name,c);continue}let p=foreignProfiles[name];c.treasury+=Math.round(90+c.industry*2+(tradeActive(name)?45:0));c.reserve=foreignClamp(c.reserve+Math.round(c.industry/10)-5,0,240);let policy;
 if(c.stability<50){policy='Sozialprogramm';c.treasury-=Math.min(c.treasury,110);c.stability+=4}
 else if(c.reserve<45){policy='Versorgung sichern';c.treasury-=Math.min(c.treasury,90);c.reserve+=20}
 else if(c.security<45&&(relations[name]<40||p[6]>=55)){policy='Verteidigungsbudget';c.treasury-=Math.min(c.treasury,130);c.security+=3}
@@ -429,13 +512,13 @@ function negotiation(n,k,incoming=false){if(!Object.hasOwn(agreementTypes,k)||!O
 function decideTreaty(id,accept){let p=foreignState.proposals.find(p=>p.id===Number(id));if(!p||!['ready','waiting'].includes(p.status))return 'Angebot nicht mehr offen';if(!accept){p.status='declined';foreignNews(p.n,'Verhandlung ohne Abschluss beendet.');return ''}if(p.status!=='ready'||turn>=p.expires)return 'Noch nicht entscheidbar oder abgelaufen';let error=treatyCondition(p.n,p.k);if(error)return error;if(p.k==='trade')pacts[p.n]=true;else foreignState.agreements[p.n][p.k]=true;p.status='accepted';foreignNews(p.n,agreementTypes[p.k].name+' mit Veyra ratifiziert.');return ''}
 function endTreaty(n,k){if(!Object.hasOwn(agreementTypes,k)||!Object.hasOwn(foreignProfiles,n)||!treatyActive(n,k))return 'Vereinbarung nicht aktiv';let a=foreignState.agreements[n];if(k!=='alliance'&&a.alliance)return 'Zuerst Bündnis beenden';if(k==='trade')pacts[n]=false;else a[k]=false;foreignNews(n,agreementTypes[k].name+' durch Veyra beendet.');return ''}
 function setEmbargo(n){let a=foreignState.agreements[n];if(!a)return 'Unbekannte Nation';if(a.alliance)return 'Zuerst Bündnis beenden';a.embargo=!a.embargo;if(a.embargo){relations[n]=foreignClamp(relations[n]-8,0,100);for(let p of foreignState.proposals)if(p.n===n&&['ready','waiting'].includes(p.status))p.status='declined'}foreignNews(n,a.embargo?'Veyra verhängt Handelsembargo; Handelsvorteile ausgesetzt.':'Veyra hebt Handelsembargo auf.');return ''}
-function politicsRound(){if(foreignState.politicalRound===turn)return;foreignState.politicalRound=turn;for(let p of foreignState.proposals){if(!['waiting','ready'].includes(p.status))continue;if(turn>=p.expires){p.status='expired';continue}if(p.status==='waiting'&&turn>=p.due){let error=treatyCondition(p.n,p.k);p.status=error?'declined':'ready';foreignNews(p.n,error?'Verhandlung abgelehnt: '+error:agreementTypes[p.k].name+' zur Ratifikation bereit.')}}let names=Object.keys(foreignProfiles);if(turn%3===0){let n=names[(Math.floor(turn/3)-1)%names.length];for(let k of ['alliance','peace','trade'])if(!treatyCondition(n,k)){if(!negotiation(n,k,true))break}}if(turn%4===0){let i=(Math.floor(turn/4)-1)%names.length,a=names[i],b=names[(i+3)%names.length],key=[a,b].sort().join(' / ');let d=foreignState.disputes[key]||{a,b,tension:25};let c=foreignState.countries[a],e=foreignState.countries[b];d.tension=foreignClamp(d.tension+(c.reserve<75||e.reserve<75?15:-7)+(c.security>60&&e.security>60?8:0),0,100);foreignState.disputes[key]=d;foreignNews(a,'Diplomatischer Austausch mit '+b+' · Spannungsniveau '+d.tension+'/100. '+(d.tension>=50?'Politischer Konflikt.':'Dialog läuft.'))}let open=foreignState.proposals.filter(p=>['waiting','ready'].includes(p.status)),closed=foreignState.proposals.filter(p=>!['waiting','ready'].includes(p.status)).slice(-40);foreignState.proposals=[...closed,...open]}
+function politicsRound(){if(foreignState.politicalRound===turn)return;foreignState.politicalRound=turn;for(let p of foreignState.proposals){if(!['waiting','ready'].includes(p.status))continue;if(turn>=p.expires){p.status='expired';continue}if(p.status==='waiting'&&turn>=p.due){let error=treatyCondition(p.n,p.k);p.status=error?'declined':'ready';foreignNews(p.n,error?'Verhandlung abgelehnt: '+error:agreementTypes[p.k].name+' zur Ratifikation bereit.')}}let names=Object.keys(foreignProfiles);if(turn%3===0&&free)strategicOffers();else if(turn%3===0){let n=names[(Math.floor(turn/3)-1)%names.length];for(let k of ['alliance','peace','trade'])if(!treatyCondition(n,k)){if(!negotiation(n,k,true))break}}if(turn%4===0){let i=(Math.floor(turn/4)-1)%names.length,a=names[i],b=names[(i+3)%names.length],key=[a,b].sort().join(' / ');let d=foreignState.disputes[key]||{a,b,tension:25};let c=foreignState.countries[a],e=foreignState.countries[b];d.tension=foreignClamp(d.tension+(c.reserve<75||e.reserve<75?15:-7)+(c.security>60&&e.security>60?8:0),0,100);foreignState.disputes[key]=d;foreignNews(a,'Diplomatischer Austausch mit '+b+' · Spannungsniveau '+d.tension+'/100. '+(d.tension>=50?'Politischer Konflikt.':'Dialog läuft.'))}let open=foreignState.proposals.filter(p=>['waiting','ready'].includes(p.status)),closed=foreignState.proposals.filter(p=>!['waiting','ready'].includes(p.status)).slice(-40);foreignState.proposals=[...closed,...open]}
 function treatyPanel(n){let a=foreignState.agreements[n],labels={waiting:'Antwort ausstehend',ready:'Zur Ratifikation bereit',accepted:'Ratifiziert',declined:'Abgelehnt / beendet',expired:'Abgelaufen'};return '<details open><summary>Verträge und Bündnisse</summary>'+Object.entries(agreementTypes).map(([k,t])=>'<p><b>'+t.name+'</b> · '+(treatyActive(n,k)?(k==='trade'&&a.embargo?'Ausgesetzt':'Aktiv'):'Nicht aktiv')+'<br>'+(treatyActive(n,k)?'<button data-end-treaty="'+k+'">Beenden</button>':'<button data-negotiate="'+k+'" '+(treatyCondition(n,k)?'disabled':'')+'>Verhandeln</button><small> '+treatyCondition(n,k)+'</small>')+'</p>').join('')+'<p><b>Handelsembargo:</b> '+(a.embargo?'Aktiv':'Inaktiv')+'<br><button data-embargo="1">'+(a.embargo?'Embargo aufheben':'Embargo verhängen (−8 Beziehung)')+'</button></p><small>Embargo setzt Handelsvorteile und Seehandel aus. Bündnisse beinhalten derzeit keine automatischen militärischen Einsätze.</small></details><details open><summary>Verhandlungsangebote ('+foreignState.proposals.filter(p=>p.n===n&&['waiting','ready'].includes(p.status)).length+')</summary>'+foreignState.proposals.filter(p=>p.n===n).slice(-10).reverse().map(p=>'<p>'+agreementTypes[p.k].name+' · '+(p.direction==='incoming'?'Angebot aus '+n:'Eigene Anfrage')+'<br>'+labels[p.status]+' · bis Runde '+p.expires+'<br>'+(p.status==='ready'?'<button data-ratify="'+p.id+'">Ratifizieren</button> ':'')+(['ready','waiting'].includes(p.status)?'<button data-decline="'+p.id+'">Ablehnen / zurückziehen</button>':'')+'</p>').join('')+'</details><details><summary>Internationale Spannungen</summary>'+Object.values(foreignState.disputes).filter(d=>d.a===n||d.b===n).map(d=>'<p>'+d.a+' – '+d.b+': '+d.tension+'/100</p>').join('')+'</details>'}
 function foreignOffer(name){let c=foreignState.countries[name],p=foreignProfiles[name];if(!c||!p)return null;let buy=Math.max(15,Math.round(marketBase[p[1]]*(1+(100-c.reserve)/250)*(tradeActive(name)?.85:1)));let sell=Math.max(10,Math.round(marketBase[p[2]]*.8*(1+(100-c.reserve)/400)));return {export:p[1],import:p[2],buy,sell,available:relations[name]>=45&&!commandState.conflicts[name]?.active&&!foreignState.agreements[name]?.embargo&&c.lastTrade!==turn}}
 function foreignTrade(name,side){let c=foreignState.countries[name],o=foreignOffer(name);if(!o||!['buy','sell'].includes(side))return 'Unbekannter Handel';if(!o.available)return 'Handel nicht verfügbar (Beziehung ab 45, kein Embargo, einmal pro Runde und Land)';let resource=side==='buy'?o.export:o.import,price=side==='buy'?o.buy:o.sell;let amount=resource==='Nahrung'?food:stock[resource];if(side==='buy'){if(cash<price||c.reserve<20)return 'Nicht genug Geld oder ausländische Warenreserve';cash-=price;c.treasury+=price;c.reserve-=20;if(resource==='Nahrung')food+=20;else stock[resource]+=20}else{if(amount<20||c.treasury<price)return 'Nicht genug Waren oder ausländisches Geld';cash+=price;c.treasury-=price;c.reserve=foreignClamp(c.reserve+20,0,240);if(resource==='Nahrung')food-=20;else stock[resource]-=20}c.lastTrade=turn;foreignNews(name,'Handel mit Veyra abgeschlossen: 20 '+resource+'.');return ''}
 function foreignMessage(name){let c=foreignState.countries[name];if(!c)return 'Unverbindliche diplomatische Anfrage.';let o=foreignOffer(name);let proposal=foreignState.proposals.find(p=>p.n===name&&p.status==='ready');if(proposal)return agreementTypes[proposal.k].name+' steht zur Ratifikation bereit. Entscheidung liegt bei Veyra.';if(foreignState.agreements[name]?.embargo)return 'Handel wegen Embargo ausgesetzt.';if(commandState.conflicts[name]?.active)return 'Konflikt aktiv. Waffenstillstand kann geprüft werden.';if(relations[name]<40)return 'Regierung bittet um Klärung der Beziehungen. Aktuelle Priorität: '+c.policy+'.';if(c.reserve<65)return 'Interesse an zusätzlichen '+o.import+'-Lieferungen. Unverbindliche Anfrage.';return 'Priorität: '+c.policy+'. Unverbindliches Angebot: 20 '+o.export+' für '+o.buy+' Geld.'}
 let dipCountry='Orvannis';
-function diplomacy(){let names=Object.keys(foreignProfiles);if(!names.includes(dipCountry))dipCountry=names[0];let n=dipCountry,c=foreignState.countries[n],p=foreignProfiles[n],o=foreignOffer(n);let disabled=o.available?'':' disabled';modal('Diplomatie · Bündnisse & Verträge','<p><select id="dipNation">'+names.map(k=>'<option '+(k===n?'selected':'')+'>'+k+'</option>').join('')+'</select></p><p><b>'+n+'</b> · '+p[0]+'<br>Beziehung: '+relations[n]+'/100 · '+(tradeActive(n)?'Handelsvertrag aktiv':pacts[n]?'Handelsvertrag ausgesetzt':'Kein Vertrag')+'<br><button data-dip="'+n+'">Gesandtschaft · 100</button></p>'+treatyPanel(n)+'<details open><summary>Regierung und Wirtschaft</summary><p>Bevölkerung: '+c.population.toLocaleString('de-CH')+'<br>Staatskasse: '+c.treasury+'<br>Stabilität: '+c.stability+'/100 · Industrie: '+c.industry+'/100<br>Sicherheit: '+c.security+'/100 · Warenreserve: '+c.reserve+'<br>Regierungspolitik: '+c.policy+'</p></details><details open><summary>Internationaler Markt</summary><p><button data-market="buy"'+disabled+'>20 '+o.export+' kaufen · '+o.buy+'</button><br><button data-market="sell"'+disabled+'>20 '+o.import+' verkaufen · '+o.sell+'</button></p><small>Preise je 20 Einheiten; Handelsvertrag reduziert Einkaufspreise. Ein Geschäft pro Land und Runde, ab Beziehung 45.</small></details><details><summary>Weltgeschehen · '+foreignState.news.length+' Meldungen</summary>'+foreignState.news.slice(-12).reverse().map(x=>'<p>Runde '+x.turn+' · <b>'+x.name+'</b>: '+x.msg+'</p>').join('')+'</details><small>Regierungen handeln regelbasiert für ihr eigenes Land. Keine Verträge, Ausgaben oder militärische Aktionen für Veyra ohne deine Freigabe.</small>');let select=$('dipNation');if(select)select.onchange=()=>{dipCountry=select.value;diplomacy()}}
+function diplomacy(){let names=Object.keys(foreignProfiles);if(!names.includes(dipCountry))dipCountry=names[0];let n=dipCountry,c=foreignState.countries[n],p=foreignProfiles[n],o=foreignOffer(n);let disabled=o.available?'':' disabled';modal('Diplomatie · Bündnisse & Verträge','<p><select id="dipNation">'+names.map(k=>'<option '+(k===n?'selected':'')+'>'+k+'</option>').join('')+'</select></p><p><b>'+n+'</b> · '+p[0]+'<br>Beziehung: '+relations[n]+'/100 · '+(tradeActive(n)?'Handelsvertrag aktiv':pacts[n]?'Handelsvertrag ausgesetzt':'Kein Vertrag')+'<br><button data-dip="'+n+'">Gesandtschaft · 100</button></p>'+treatyPanel(n)+(free?'<details open><summary>Regierungsstrategie</summary>'+strategySummary(n)+'</details>':'')+'<details open><summary>Regierung und Wirtschaft</summary><p>Bevölkerung: '+c.population.toLocaleString('de-CH')+'<br>Staatskasse: '+c.treasury+'<br>Stabilität: '+c.stability+'/100 · Industrie: '+c.industry+'/100<br>Sicherheit: '+c.security+'/100 · Warenreserve: '+c.reserve+'<br>Regierungspolitik: '+c.policy+'</p></details><details open><summary>Internationaler Markt</summary><p><button data-market="buy"'+disabled+'>20 '+o.export+' kaufen · '+o.buy+'</button><br><button data-market="sell"'+disabled+'>20 '+o.import+' verkaufen · '+o.sell+'</button></p><small>Preise je 20 Einheiten; Handelsvertrag reduziert Einkaufspreise. Ein Geschäft pro Land und Runde, ab Beziehung 45.</small></details><details><summary>Weltgeschehen · '+foreignState.news.length+' Meldungen</summary>'+foreignState.news.slice(-12).reverse().map(x=>'<p>Runde '+x.turn+' · <b>'+x.name+'</b>: '+x.msg+'</p>').join('')+'</details><small>'+ (free?'Regierungen wägen eigenständig Landesschwerpunkte, Ressourcen, Haushalt und internationale Lage ab.':'Regierungen handeln regelbasiert für ihr eigenes Land.') +' Keine Verträge, Ausgaben oder militärische Aktionen für Veyra ohne deine Freigabe.</small>');let select=$('dipNation');if(select)select.onchange=()=>{dipCountry=select.value;diplomacy()}}
 $('diplomacy').onclick=diplomacy;
 $('modal').addEventListener('click',e=>{let d=e.target.dataset,n=d.dip,m=d.market,err;if(n&&Object.hasOwn(foreignProfiles,n)){if(cash<100)return notice('Nicht genug Geld');if(relations[n]>=100)return notice('Beziehung bereits maximal');cash-=100;relations[n]=Math.min(100,relations[n]+12)}else if(m)err=foreignTrade(dipCountry,m);else if(d.negotiate)err=negotiation(dipCountry,d.negotiate);else if(d.ratify)err=decideTreaty(d.ratify,true);else if(d.decline)err=decideTreaty(d.decline,false);else if(d.endTreaty)err=endTreaty(dipCountry,d.endTreaty);else if(d.embargo)err=setEmbargo(dipCountry);else return;if(err)return notice(err);save();diplomacy()});
 // One set of capitals and borders for the atlas, terrain and picking. The atlas
@@ -1216,6 +1299,7 @@ function reportEvents(){
  let ready=foreignState.proposals.filter(p=>p.status==='ready');
  return `<h3>Diplomatie</h3>${ready.map(p=>`<button data-nation="${p.n}">${p.n} · ${agreementTypes[p.k].name}</button>`).join('')||'<p>Keine offenen Angebote.</p>'}
  ${commandState.history.filter(h=>h.turn===turn).map(h=>`<p>${h.msg}</p>`).join('')}
+ ${free?`<details><summary>Regierungsentscheidungen · ${Object.keys(governmentProfiles).length} Länder</summary>${Object.keys(governmentProfiles).map(n=>`<p><button data-nation="${n}">${n}</button> · ${foreignState.countries[n].strategy?nationalActions[foreignState.countries[n].strategy.action]?.label||'–':'–'}</p>`).join('')}</details>`:''}
  <h3>Veyra</h3><p>${number(government.population)} Einwohner · Zufriedenheit ${Math.round(government.satisfaction)} %</p>
  <button data-open="council">Staatsrat</button> <button data-open="economy">Rohstoffe</button>`
 }
@@ -1471,7 +1555,7 @@ function countrySheet(){
   ${war?`<div class="countryLine">${stat('Einfluss von Veyra',r.influence+'/100')}<p class="warn">${zone}</p></div>`:''}
   ${home&&campaign?`<div class="countryLine"><div class="eyebrow">Heimatfront</div><p class="note">${outpost(21)}<br>${outpost(25)}</p></div>`:''}
   ${home&&!campaign?stat('Bodeneinheiten',units.length):''}
-  ${!home?`<div class="countryLine">${stat('Einwohner',number(foreignState.countries[k].population))}${stat('Verträge',links.join(' · ')||'Keine')}</div>`:''}${holdings(n)}`;
+  ${!home?`<div class="countryLine">${stat('Einwohner',number(foreignState.countries[k].population))}${stat('Verträge',links.join(' · ')||'Keine')}${free?stat('Regierungsziel',governmentProfiles[k].goal):''}</div>`:''}${holdings(n)}`;
  $('countryButtons').innerHTML=`<button class="primary wide" data-chart-action="show">In 3D ansehen</button>${home?'<button data-chart-action="government">Verwaltung</button><button data-chart-action="council">Staatsrat</button>':'<button data-chart-action="diplomacy">Diplomatie</button><button data-chart-action="operations">Einsatzleitung</button>'}`;
  $('countryPicker').innerHTML='<div class="eyebrow">Land auswählen</div>'+countries.map(c=>`<button data-land="${c.name}" aria-pressed="${c===n}">${nationDot(c)}${countryText(c)}</button>`).join('')
 }
