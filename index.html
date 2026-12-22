@@ -211,12 +211,130 @@ a{color:var(--sea)}
  #instruction{line-height:1.24}#team button{padding:2px}
  .play{align-items:start}#situation .chips{justify-content:center}
 }
+#atlas{--atlasGold:#f2cf86;color:#edf3ed;background:#0d2028;border:1px solid #567176;border-radius:14px;padding:0;width:min(1220px,97vw);max-width:none;max-height:96dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 110px #000b}
+#atlas::backdrop{background:#010b12cc;backdrop-filter:blur(5px)}
+.atlasHead,.chartBar,#scopes,#countryCaption,.keyBit,.atlasAction,.countryStat{display:flex;align-items:center}
+.atlasHead,.chartBar,.countryStat{justify-content:space-between}
+.atlasHead{padding:12px 20px;border-bottom:1px solid var(--line);background:#112931;position:sticky;top:0;z-index:2}
+.atlasHead>div{display:flex;gap:18px;align-items:baseline;flex-direction:row-reverse}
+#atlasTitle{font-size:28px}#atlasClose{min-width:38px;min-height:38px;padding:4px 9px}
+.atlasGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(298px,29vw,360px)}
+.chartSide{min-width:0;display:flex;flex-direction:column}
+.chartBar{gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#scopes{gap:3px}
+.chartBar button,#countryPicker button{font-size:13px;min-height:35px;border:1px solid transparent;background:none;padding:6px 11px;color:#c6dbda}
+.chartBar button[aria-pressed=true],#countryPicker button[aria-pressed=true]{color:#ffe6ae;background:#354344;border-color:#baa06b}
+.chartBar button:hover,#countryPicker button:hover{border-color:#6b9d9f}
+#politicsMode{border-color:#49686f}
+#chart{flex:1;min-height:405px;height:min(70dvh,700px);position:relative;isolation:isolate;background:radial-gradient(ellipse at 43% 49%,#204c58,#0d2c3a 85%);overflow:hidden}
+#chart svg{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#chart .province,#chart .mapLabel{cursor:pointer;outline:none}
+#chart .province{stroke:#102a34;stroke-width:1.05;stroke-linejoin:round;paint-order:fill stroke}
+#chart .province:hover{filter:brightness(1.13)}
+#chart .mapLabel text,#chart .mapLabel path,#chart .mapLabel circle,#chart .mapLabel rect{pointer-events:none}
+#chart .mapLabel .labelBox{pointer-events:all}
+#chart .mapLabel:is(:hover,:focus-visible) .labelBox{stroke:white;stroke-width:1.45}
+#chart .landTitle{font-family:system-ui,sans-serif;font-weight:700;text-anchor:middle}
+#chartKey{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 16px;align-items:center;justify-content:center;color:#cad9d9;font-size:12px;border-top:1px solid var(--line)}
+.keyBit{gap:6px}.keyBit i,.nationDot{width:11px;height:11px;border-radius:3px;display:inline-block;background:var(--country);box-shadow:inset 0 0 0 1px #ffffff45}
+.keyBit em{font-size:16px;line-height:1;color:var(--atlasGold);font-style:normal}
+#countrySheet{padding:18px;border-left:1px solid var(--line);background:linear-gradient(170deg,#18353d,#0e2128);display:flex;flex-direction:column;gap:14px}
+#countryCaption{gap:10px;margin:4px 0 10px}#countryCaption h3{font:normal 29px Georgia;color:#fff2d8;line-height:1.3}
+#countryCaption .nationDot{width:21px;height:21px;transform:rotate(45deg);margin:4px 5px;border:1.5px solid #fff9}
+.countryStat{gap:8px;font-size:13px;line-height:1.45;padding:4px 0;color:#c4d7d6}
+.countryStat b{color:#faf7ec;text-align:right;font-weight:600}
+#countryData .countryLine{border-top:1px solid #42616a;padding-top:9px;margin-top:8px}
+#countryData p{font-size:13px;margin:6px 0 0}
+#countryData .warn{color:#ffd6a4}#countryData .note{color:#d6e7e3}
+#countryButtons{display:grid;gap:7px;grid-template-columns:1fr 1fr}
+#countryButtons button{font-size:13px;padding:8px 5px}
+#countryButtons .wide{grid-column:1/-1}
+#countryPicker{display:grid;gap:3px;grid-template-columns:repeat(2,1fr);padding-top:12px;border-top:1px solid var(--line);margin-top:auto}
+#countryPicker button{display:flex;gap:8px;align-items:center;padding:5px 7px;text-align:left}
+#countryPicker .eyebrow{grid-column:1/-1;margin:0 0 6px}
+#openAtlas{color:#f6d59b;display:inline-flex;align-items:center;gap:7px;background:#243938;border-color:#947f57}
+#openAtlas svg{width:17px;height:17px}
+#landNames{position:fixed;inset:0;pointer-events:none;z-index:1}
+.countryTag{position:absolute;white-space:nowrap;min-height:0;pointer-events:auto;top:0;left:0;padding:5px 9px;border:1.5px solid var(--country);border-radius:5px;box-shadow:0 2px 4px #0006;background:#0d2028f2;font-size:13px;line-height:1.15;color:#fff;will-change:transform}
+.countryTag .nationDot{margin-right:5px;width:9px;height:9px}
+.countryTag.homeTag{background:#f6d591;color:#172229;border-color:#fff1be}
+.countryTag.homeTag:hover{color:#ffdf9c}
+.countryTag .flagged{color:#ffab93}
+@media(max-width:1020px){#countrySheet{padding:13px;gap:10px}#countryPicker{gap:0}#chartKey{gap:5px 10px}#atlas{width:98vw}}
+@media(min-width:741px) and (max-width:940px){.stat{font-size:13px}#res{gap:9px}.tools{gap:5px}.brand{font-size:17px;gap:4px}.tools button{padding:6px 9px}#openAtlas svg{display:none}}
+@media(max-width:840px){
+ #atlas{width:100%;max-height:100dvh;height:100dvh;border:none;border-radius:0}
+ .atlasGrid{display:block}.atlasHead{padding:7px 13px}
+ .atlasHead>div{gap:12px}#atlasTitle{font-size:23px}#atlasRound{font-size:10px}
+ #atlasClose{min-width:35px;min-height:35px}
+ #countrySheet{border-top:1px solid var(--line);border-left:none;padding:11px 14px 18px}
+ #chart{min-height:0;height:auto;flex:auto;width:100%;aspect-ratio:350/292;max-height:62dvh}
+ #chartKey{padding:9px;gap:5px 10px;font-size:11px}
+ .chartBar{padding:6px 10px}.chartBar button{padding:6px 10px;font-size:13px}
+ #countryCaption{margin:0 0 5px}#countryCaption h3{font-size:24px}
+ .countryStat{padding:2px 0}#countryData .countryLine{padding-top:5px;margin-top:5px}
+ #countryPicker{grid-template-columns:repeat(3,1fr)}
+ #countryPicker button{font-size:12px;gap:5px;padding:5px}
+ #countryButtons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #countryButtons button{font-size:12px}
+ #countryButtons .wide{grid-column:auto}
+ #countryButtons .wide:first-child:nth-last-child(2){grid-column:span 2}
+ .countryTag{font-size:12px;padding:5px 7px}
+}
+@media(max-width:740px){#openAtlas svg{display:none}.tools button,#swap{padding:6px 8px;font-size:12px}}
+@media(max-width:385px){.brand{font-size:16px;letter-spacing:.08em;gap:3px}.brand svg{width:23px}#swap,#openAtlas,.chartBar button{padding:6px;font-size:11px}#scopes{gap:1px}.tools{gap:4px}#help{min-width:31px}.atlasHead>div{gap:7px}#atlasRound{font-size:9px;letter-spacing:.07em}}
+@media(max-height:530px) and (orientation:landscape){#openAtlas{padding:5px 6px;min-height:30px}#openAtlas svg{display:none}#chart{max-height:none;min-height:350px}.atlasHead{padding-block:5px}#res{gap:4px}.brand{font-size:14px;letter-spacing:.08em}}
+#holdings{padding:7px 0;margin:10px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:13px}
+#holdings summary{margin-bottom:0;font-weight:600}
+#holdings button{display:block;padding:5px 8px;margin-block:4px;min-height:33px;width:100%;text-align:left;font-size:13px}
+#countryData:has(#holdings[open]){padding-bottom:3px}
+@media(min-width:841px){
+ #countrySheet:has(#holdings[open]) #countryPicker{display:none}
+}
+@media(max-height:530px) and (orientation:landscape) and (max-width:700px){.brand{display:none}}
+@media(min-width:841px){
+ .atlasGrid{height:min(780px,calc(96dvh - 66px));min-height:440px;grid-template-rows:minmax(0,1fr)}
+ #countrySheet{overflow:auto;overscroll-behavior:contain}
+ #chart{min-height:270px}
+}
+@media(min-width:841px) and (max-height:815px){
+ #countrySheet{padding:13px 15px;gap:10px}
+ #countryPicker{padding-top:8px;gap:1px 3px}
+ #countryPicker button{min-height:32px;padding:4px 7px}
+ #countryCaption{margin-bottom:4px}
+ .countryStat{padding-block:3px}
+ .chartBar{padding-block:7px}
+ #chartKey{padding-block:9px}
+}
 </style></head>
 <body>
+<dialog id="atlas" aria-labelledby="atlasTitle">
+ <div class="atlasHead">
+  <div><span class="eyebrow" id="atlasRound"></span><h2 id="atlasTitle">Weltkarte</h2></div>
+  <button id="atlasClose" aria-label="Weltkarte schliessen" autofocus>✕</button>
+ </div>
+ <div class="atlasGrid">
+  <div class="chartSide">
+   <div class="chartBar">
+    <div id="scopes" aria-label="Ausschnitt"></div>
+    <button id="politicsMode" aria-pressed="false">Beziehungen</button>
+   </div>
+   <div id="chart"></div>
+   <div id="chartKey"></div>
+  </div>
+  <section id="countrySheet" aria-label="Länderinformationen">
+   <div id="countryData" aria-live="polite"></div>
+   <div id="countryButtons"></div>
+   <div id="countryPicker"></div>
+  </section>
+ </div>
+</dialog>
+<div id="landNames" hidden></div>
+
 <div id="scene" hidden></div>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="#1d3b43" stroke="#dbbb79" stroke-width="1.8" d="M20 2l18 6-2 23-16 14L4 31 2 8Z"/><path fill="#eace8c" d="M5 25l10-14 5 8 5-8 10 14-10-6-5 9-5-9zm10 4 5 3 5-3-5 10z"/></svg>NERATH</div>
-<div id="res"></div><div class="tools"><button id="swap">3D-Welt</button><button id="help" aria-label="Spielhilfe">?</button></div>
+<div id="res"></div><div class="tools"><button id="openAtlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Weltkarte</button><button id="swap">3D-Welt</button><button id="help" aria-label="Spielhilfe">?</button></div>
 </div></header>
 <main id="campaign">
 <div id="lead"><div><h1>Die Pässe von Veyra</h1><p class="dim">Verteidige Veyra und halte am Ende von Runde 8 beide Aussenposten.</p></div><div id="progress"></div></div>
@@ -234,7 +352,7 @@ a{color:var(--sea)}
 </main>
 <main id="sandbox" hidden><h1>Veyra · Freies Spiel</h1><div id="standings"></div><p>Wähle ein Land oder öffne ein Menü unten. Deine Kampagne bleibt separat gespeichert.</p><div class="flex"><button id="backCampaign">Zur Kampagne</button><button id="nextFree" class="primary">Runde beenden →</button></div></main>
 <div id="worldBar" hidden><button id="pick">Einheiten</button><button id="home">Veyra</button><button id="worldAction" class="primary">Zur Taktikkarte</button></div>
-<footer><div class="bar"><div id="actions"><button data-panel="military">Militär</button><button data-panel="industry">Wirtschaft</button><button data-panel="politics">Staat</button><button data-panel="view">Ansicht</button><button id="options">Spiel</button></div><div id="commandPanel" hidden><div data-group="military" hidden><button id="recruit">Infanterie · 120</button><button id="operations">Einsatzleitung</button><button id="defence">Streitkräfte</button><button id="tank">Panzer · 340 + 20 Stahl</button></div><div data-group="industry" hidden><button id="transport">Verkehr</button><button id="aviation">Luftverkehr</button><button id="shipping">Seehandel</button><button id="research">Forschung</button><button id="economy">Rohstoffe & Produktion</button><button id="resourceSites">Rohstoffgebiete</button><button id="logistics">Güterlogistik</button><button id="build">Gebäude bauen</button></div><div data-group="politics" hidden><button id="world">Weltkarte</button><button id="diplomacy">Diplomatie</button><button id="government">Verwaltung</button><button id="intel">Geheimdienst</button><button id="council">Staatsrat</button></div><div data-group="view" hidden><button id="toWorld">3D-Welt</button><button id="weather">Wetter</button><button id="daylight">Tageszeit</button><button id="overview">Weltansicht</button><button id="regionalView">Landesansicht</button><button id="detailView">Nahansicht</button><button id="labelView">Namen: Auto</button><button id="cityDetails">Stadtdetails: Auto</button><button id="civilLife">Stadtleben: Auto</button><button id="mapLayer">Einsatzanzeige: An</button><button id="resourceLayer">Rohstoffkarte: Aus</button><button id="graphics">Grafik: Auto</button><button id="cameraMode">Kamera: Schieben</button></div></div><div id="info"><b id="unit"></b><div id="desc"></div></div></div></footer>
+<footer><div class="bar"><div id="actions"><button data-panel="military">Militär</button><button data-panel="industry">Wirtschaft</button><button data-panel="politics">Staat</button><button data-panel="view">Ansicht</button><button id="options">Spiel</button></div><div id="commandPanel" hidden><div data-group="military" hidden><button id="recruit">Infanterie · 120</button><button id="operations">Einsatzleitung</button><button id="defence">Streitkräfte</button><button id="tank">Panzer · 340 + 20 Stahl</button></div><div data-group="industry" hidden><button id="transport">Verkehr</button><button id="aviation">Luftverkehr</button><button id="shipping">Seehandel</button><button id="research">Forschung</button><button id="economy">Rohstoffe & Produktion</button><button id="resourceSites">Rohstoffgebiete</button><button id="logistics">Güterlogistik</button><button id="build">Gebäude bauen</button></div><div data-group="politics" hidden><button id="world">Weltkarte</button><button id="diplomacy">Diplomatie</button><button id="government">Verwaltung</button><button id="intel">Geheimdienst</button><button id="council">Staatsrat</button></div><div data-group="view" hidden><button id="toWorld">3D-Welt</button><button id="weather">Wetter</button><button id="daylight">Tageszeit</button><button id="overview">Weltansicht</button><button id="territoryTint">Länderfarben: An</button><button id="regionalView">Landesansicht</button><button id="detailView">Nahansicht</button><button id="labelView">Namen: Auto</button><button id="cityDetails">Stadtdetails: Auto</button><button id="civilLife">Stadtleben: Auto</button><button id="mapLayer">Einsatzanzeige: An</button><button id="resourceLayer">Rohstoffkarte: Aus</button><button id="graphics">Grafik: Auto</button><button id="cameraMode">Kamera: Schieben</button></div></div><div id="info"><b id="unit"></b><div id="desc"></div></div></div></footer>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><article id="article"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Schliessen">✕</button></div><div id="modalBody"></div></article></div>
 <div id="tip" role="status" hidden></div><div id="saveFlag" hidden>Speichern nicht möglich. Fortschritt gilt nur bis zum Schliessen.</div>
 
@@ -265,7 +383,7 @@ const rnd=(x,z)=>{let v=Math.sin(x*127.1+z*311.7)*43758.5453;return v-Math.floor
 const buildings=[{x:0,z:0,type:'HQ',name:'Veyra'},{x:13,z:-9,type:'Factory',name:'Nordwerke'},{x:-12,z:10,type:'Farm',name:'Kornfeld'},{x:31,z:17,type:'City',name:'Orvannis'},{x:-30,z:-23,type:'City',name:'Terenza'},{x:36,z:-28,type:'City',name:'Solkar'}];
 const nations=[{name:'Veyra',x:0,z:0,color:'#d8bf79',focus:'Industrie'},{name:'Orvannis',x:31,z:17,color:'#78a9d5',focus:'Handel'},{name:'Terenza',x:-30,z:-23,color:'#9cc77e',focus:'Landwirtschaft'},{name:'Solkar',x:36,z:-28,color:'#d68c66',focus:'Energie'}];
 const relations={Orvannis:45,Terenza:60,Solkar:35},pacts={};
-function nationAt(x,z){return nations.reduce((a,b)=>Math.hypot(x-a.x,z-a.z)<Math.hypot(x-b.x,z-b.z)?a:b)}
+
 let nextId=5,selected=null,turn=1,cash=1200,food=100,energy=90,showLabels=true;const units=[];
 function addUnit(type,x,z,id){let u={id:id||nextId++,type,x,z,tx:x,tz:z};units.push(u);view?.unitModel(u);return u}
 addUnit('Soldat',5,5,1);addUnit('Soldat',8,7,2);addUnit('Panzer',-6,8,3);addUnit('Soldat',-9,4,4);
@@ -320,8 +438,111 @@ let dipCountry='Orvannis';
 function diplomacy(){let names=Object.keys(foreignProfiles);if(!names.includes(dipCountry))dipCountry=names[0];let n=dipCountry,c=foreignState.countries[n],p=foreignProfiles[n],o=foreignOffer(n);let disabled=o.available?'':' disabled';modal('Diplomatie · Bündnisse & Verträge','<p><select id="dipNation">'+names.map(k=>'<option '+(k===n?'selected':'')+'>'+k+'</option>').join('')+'</select></p><p><b>'+n+'</b> · '+p[0]+'<br>Beziehung: '+relations[n]+'/100 · '+(tradeActive(n)?'Handelsvertrag aktiv':pacts[n]?'Handelsvertrag ausgesetzt':'Kein Vertrag')+'<br><button data-dip="'+n+'">Gesandtschaft · 100</button></p>'+treatyPanel(n)+'<details open><summary>Regierung und Wirtschaft</summary><p>Bevölkerung: '+c.population.toLocaleString('de-CH')+'<br>Staatskasse: '+c.treasury+'<br>Stabilität: '+c.stability+'/100 · Industrie: '+c.industry+'/100<br>Sicherheit: '+c.security+'/100 · Warenreserve: '+c.reserve+'<br>Regierungspolitik: '+c.policy+'</p></details><details open><summary>Internationaler Markt</summary><p><button data-market="buy"'+disabled+'>20 '+o.export+' kaufen · '+o.buy+'</button><br><button data-market="sell"'+disabled+'>20 '+o.import+' verkaufen · '+o.sell+'</button></p><small>Preise je 20 Einheiten; Handelsvertrag reduziert Einkaufspreise. Ein Geschäft pro Land und Runde, ab Beziehung 45.</small></details><details><summary>Weltgeschehen · '+foreignState.news.length+' Meldungen</summary>'+foreignState.news.slice(-12).reverse().map(x=>'<p>Runde '+x.turn+' · <b>'+x.name+'</b>: '+x.msg+'</p>').join('')+'</details><small>Regierungen handeln regelbasiert für ihr eigenes Land. Keine Verträge, Ausgaben oder militärische Aktionen für Veyra ohne deine Freigabe.</small>');let select=$('dipNation');if(select)select.onchange=()=>{dipCountry=select.value;diplomacy()}}
 $('diplomacy').onclick=diplomacy;
 $('modal').addEventListener('click',e=>{let d=e.target.dataset,n=d.dip,m=d.market,err;if(n&&Object.hasOwn(foreignProfiles,n)){if(cash<100)return notice('Nicht genug Geld');if(relations[n]>=100)return notice('Beziehung bereits maximal');cash-=100;relations[n]=Math.min(100,relations[n]+12)}else if(m)err=foreignTrade(dipCountry,m);else if(d.negotiate)err=negotiation(dipCountry,d.negotiate);else if(d.ratify)err=decideTreaty(d.ratify,true);else if(d.decline)err=decideTreaty(d.decline,false);else if(d.endTreaty)err=endTreaty(dipCountry,d.endTreaty);else if(d.embargo)err=setEmbargo(dipCountry);else return;if(err)return notice(err);save();diplomacy()});
-const atlas=[['Veyra',82,87,'Industrie',0],['Orvannis',145,122,'Handel',0],['Terenza',48,142,'Landwirtschaft',0],['Solkar',136,48,'Energie',0],['Kaldor',268,50,'Bergbau',1],['Marovia',340,76,'Seefahrt',1],['Edras',260,125,'Forschung',1],['Nymara',345,145,'Landwirtschaft',1],['Avarin',151,239,'Handel',2],['Darsen',222,218,'Industrie',2],['Belvar',273,270,'Bergbau',2],['Qereth',190,291,'Energie',2]];
-$('world').onclick=()=>{modal('NERATH · Weltatlas','<canvas id="worldCanvas" width="400" height="340" style="width:100%;max-width:400px;border-radius:8px"></canvas><p id="atlasInfo">Wähle eine Nation. Alle zwölf Nationen können in 3D besichtigt werden. Roter Ring: Konflikt; goldener Ring: vorläufige Verwaltung.</p><button id="atlasEnter" hidden>Zur 3D-Region</button>');let c=$('worldCanvas'),g=c.getContext('2d'),selectedAtlas=null;let outlines=[[[20,55],[70,22],[140,25],[180,67],[165,153],[105,180],[40,170],[15,115]],[[235,25],[310,16],[380,50],[390,125],[350,176],[260,160],[220,100]],[[118,218],[182,192],[252,200],[305,247],[289,305],[220,326],[145,305],[105,264]]];function draw(){g.fillStyle='#23485b';g.fillRect(0,0,400,340);for(let i=0;i<outlines.length;i++){let poly=outlines[i];g.save();g.beginPath();poly.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();for(let x=0;x<400;x+=3)for(let y=0;y<340;y+=3){let n=atlas.filter(n=>n[4]===i).reduce((a,b)=>Math.hypot(x-a[1],y-a[2])<Math.hypot(x-b[1],y-b[2])?a:b);g.fillStyle=['#b9a66e','#729ba9','#8eae79','#b78668'][atlas.indexOf(n)%4];g.fillRect(x,y,3,3)}g.restore();g.strokeStyle='#b9c9bd';g.stroke()}g.textAlign='center';g.font='bold 12px system-ui';for(let n of atlas){g.fillStyle=n===selectedAtlas?'#fff':'#17282e';g.beginPath();g.arc(n[1],n[2],n===selectedAtlas?6:3,0,Math.PI*2);g.fill();g.fillText(n[0],n[1],n[2]-8);let r=commandState.regions[n[0]],conflict=commandState.conflicts[n[0]];if(conflict?.active){g.strokeStyle=r?.administered?'#ffe39a':'#f17765';g.lineWidth=3;g.beginPath();g.arc(n[1],n[2]+3,10,0,Math.PI*2);g.stroke();g.lineWidth=1;g.fillStyle='#fff';g.font='10px system-ui';g.fillText((r?.influence||0)+'%',n[1],n[2]+22);g.font='bold 12px system-ui'}}}draw();c.onclick=e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*340;selectedAtlas=atlas.reduce((a,b)=>Math.hypot(x-a[1],y-a[2])<Math.hypot(x-b[1],y-b[2])?a:b);let n=[...nations,...remoteRegions].find(n=>n.name===selectedAtlas[0]);$('atlasInfo').textContent=selectedAtlas[0]+' · '+selectedAtlas[3]+' · '+regionStatus(selectedAtlas[0])+(foreignState.countries[selectedAtlas[0]]?' · '+foreignState.countries[selectedAtlas[0]].policy:'')+' · '+(n?'3D-Region verfügbar · Verwaltung nur in der Startregion':'Geplante Region – noch nicht spielbar');$('atlasEnter').hidden=!n;draw()};$('atlasEnter').onclick=()=>{let n=[...nations,...remoteRegions].find(n=>n.name===selectedAtlas?.[0]);if(n){visit(n.x,n.z,105)}}};
+// One set of capitals and borders for the atlas, terrain and picking. The atlas
+// shortens sea crossings while preserving each island's north and local scale.
+const countries=[...nations,...remoteRegions];
+const islands=[
+ {title:'Westinsel',short:'West',x:0,z:0,w:138,h:138,nx:100,nz:100,chart:[83,82,1.14]},
+ {title:'Ostinsel',short:'Ost',x:218,z:-18,w:160,h:145,nx:90,nz:82,chart:[268,74,1.08]},
+ {title:'Südinsel',short:'Süd',x:-35,z:210,w:160,h:145,nx:90,nz:82,chart:[142,219,1.08]}
+];
+const homeland=nations[0];
+const seaLevel=-1.3;
+const politicalColors=['#eac161','#649fde','#80ba7c','#d9835a','#9681d3','#50bdbb','#d67e9b','#b0c462','#6bbedc','#c66f53','#a59172','#629f93'];
+const labelAnchors=[[-18,12],[30,33],[-30,-22],[29,-29],[-24,-34],[30,-18],[-31,19],[24,33],[-43,-20],[9,-34],[37,14],[-16,28]];
+countries.forEach((n,i)=>{n.color=politicalColors[i];n.island=Math.floor(i/4);n.label=labelAnchors[i]});
+islands.forEach((s,i)=>{
+ s.members=countries.filter(n=>n.island===i);
+ s.altitude=(x,z)=>i?regionalHeight(x,z,s.x,s.z,i):height(x,z)
+});
+function nationAt(x,z,island=0){
+ const d=n=>(x-n.x)**2+(z-n.z)**2;
+ return islands[island].members.reduce((a,b)=>d(a)<d(b)?a:b)
+}
+function countryByName(name){return countries.find(n=>n.name===name)}
+function statusOf(n){
+ if(n===homeland)return {key:'own',label:'Dein Land',color:homeland.color};
+ const a=foreignState.agreements[n.name];
+ if(commandState.conflicts[n.name]?.active)return {key:'war',label:'Im Konflikt',color:'#d45e4b'};
+ if(a?.alliance)return {key:'ally',label:'Verbündet',color:'#58be89'};
+ if(a?.embargo)return {key:'embargo',label:'Embargo',color:'#b882b5'};
+ if(a?.peace)return {key:'peace',label:'Nichtangriffspakt',color:'#61a6cf'};
+ if(tradeActive(n.name))return {key:'trade',label:'Handelspartner',color:'#55bdbb'};
+ return {key:'none',label:'Ohne Vertrag',color:'#8195a3'}
+}
+// Clip a rectangle against the exact bisectors between capitals.
+function borderPolygon(n){
+ const s=islands[n.island];
+ let ring=[[-s.w/2,-s.h/2],[s.w/2,-s.h/2],[s.w/2,s.h/2],[-s.w/2,s.h/2]];
+ for(const m of s.members){
+  if(n===m)continue;
+  const side=([x,y])=>(x+s.x-(m.x+n.x)/2)*(m.x-n.x)+(y+s.z-(m.z+n.z)/2)*(m.z-n.z);
+  const next=[];
+  ring.forEach((a,i)=>{
+   const b=ring[(i+1)%ring.length],da=side(a),db=side(b);
+   if(da<=0)next.push(a);
+   if((da<=0)!==(db<=0))next.push(a.map((v,j)=>v+(b[j]-v)*da/(da-db)))
+  });
+  ring=next
+ }
+ return ring
+}
+// Use the same grid, triangle diagonals and water level as PlaneGeometry.
+// Joining crossings by shared edge also preserves small bays and inland water.
+function coastPath(s){
+ const cols=s.nx+1,grid=[],links=new Map(),points=new Map();
+ for(let j=0;j<=s.nz;j++)for(let i=0;i<=s.nx;i++){
+  const x=(i/s.nx-.5)*s.w,z=(j/s.nz-.5)*s.h;
+  grid.push([x,z,s.altitude(x+s.x,z+s.z)])
+ }
+ function edge(a,b){
+  const id=Math.min(a,b)*grid.length+Math.max(a,b);
+  if(!points.has(id)){
+   const p=grid[a],q=grid[b],r=(seaLevel-p[2])/(q[2]-p[2]);
+   points.set(id,[0,1].map(i=>(p[i]+r*(q[i]-p[i])).toFixed(2)).join(' '));
+   links.set(id,[])
+  }
+  return id
+ }
+ function triangle(a,b,c){
+  const x=grid[a][2]>seaLevel,y=grid[b][2]>seaLevel,z=grid[c][2]>seaLevel;
+  if(x===y&&y===z)return;
+  const first=x!==y?edge(a,b):edge(b,c);
+  const second=z!==x?edge(c,a):edge(b,c);
+  links.get(first).push(second);links.get(second).push(first)
+ }
+ for(let j=0;j<s.nz;j++)for(let i=0;i<s.nx;i++){
+  const a=j*cols+i;
+  triangle(a,a+cols,a+1);triangle(a+cols,a+cols+1,a+1)
+ }
+ let d='';
+ for(const start of points.keys()){
+  if(!links.has(start))continue;
+  let k=start;d+='M';
+  while(links.has(k)){
+   d+=points.get(k)+' ';
+   const next=links.get(k).find(j=>links.has(j));
+   links.delete(k);k=next
+  }
+  d+='Z'
+ }
+ return d
+}
+function relief(s){
+ const cv=document.createElement('canvas'),w=cv.width=s.w*4,h=cv.height=s.h*4;
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const x=s.x+i/4-s.w/2,z=s.z+j/4-s.h/2,p=(j*w+i)*4;
+  const y=s.altitude(x,z),slope=s.altitude(x+.5,z+.5)-s.altitude(x-.5,z-.5);
+  const grain=(rnd(i,j)-.5)*.08;
+  const light=slope*.41+grain+.045*Math.max(y-4,0)-.026;
+  img.data[p]=light>0?255:14;img.data[p+1]=light>0?249:26;img.data[p+2]=light>0?209:38;
+  img.data[p+3]=Math.min(125,255*Math.abs(light))
+ }
+ ctx.putImageData(img,0,0);
+ return cv.toDataURL()
+}
+
 const advisers=[
 {name:'Elian Voss',role:'Wirtschaft',style:'Pragmatisch · sparsam',trust:88,loyalty:78,interest:'Finanzielle Stabilität',metric:'cash'},
 {name:'Mira Selven',role:'Diplomatie',style:'Kooperativ · vorsichtig',trust:82,loyalty:76,interest:'Internationale Zusammenarbeit',metric:'relations'},
@@ -457,7 +678,7 @@ function resourceUpgrade(id){let r=resourceSites.find(s=>s.id===id);if(!r)return
 function resourceRound(){if(resourceState.lastRound===turn)return;resourceState.lastRound=turn;for(let r of resourceSites)stock[r.resource]+=resourceLevel(r.id)*r.yield}
 function resourceMenu(){modal('Rohstoffgebiete · Veyra','<p>Die bestehenden Grundlieferungen bleiben erhalten. Diese Gebiete liefern erst nach deinem ausdrücklichen Ausbau zusätzliche Rohstoffe.</p>'+resourceSites.map(r=>{let level=resourceLevel(r.id);return '<details open><summary>'+r.name+'</summary><p>'+r.resource+' · Stufe '+level+'/2 · +'+level*r.yield+' pro Runde</p><p><small>'+siteDescription(r.id,level)+'</small></p><button data-resource-focus="'+r.id+'">Auf Karte zeigen</button> <button data-resource-upgrade="'+r.id+'" '+(level>=2?'disabled':'')+'>'+(level>=2?'Voll ausgebaut':'Ausbauen · '+r.cost*(level+1)+' Geld')+'</button></details>'}).join(''))}
 $('resourceSites').onclick=resourceMenu;
-$('modal').addEventListener('click',e=>{let d=e.target.dataset;if(d.resourceFocus){let r=resourceSites.find(r=>r.id===d.resourceFocus);if(r){visit(r.x,r.z,48)}}else if(d.resourceUpgrade){let err=resourceUpgrade(d.resourceUpgrade);if(err)return notice(err);view?.syncSiteModels();save();resourceMenu()}});
+$('modal').addEventListener('click',e=>{let d=e.target.dataset;if(d.resourceFocus){let r=resourceSites.find(r=>r.id===d.resourceFocus);if(r){visit(r.x,r.z,48,true)}}else if(d.resourceUpgrade){let err=resourceUpgrade(d.resourceUpgrade);if(err)return notice(err);view?.syncSiteModels();save();resourceMenu()}});
 function siteDescription(id,level){if(level===0)return 'Unerschlossen – noch keine zusätzlichen Erträge.';const text={iron:['Steinbruch mit Förderband','Erweiterter Steinbruch mit zweitem Förderband'],wood:['Forsthof mit Sägewerk','Erweiterter Forsthof mit zweiter Verarbeitungslinie'],oil:['Förderstation mit Pumpe und Tank','Erweiterte Förderstation mit zwei Pumpen und Tanks']};return text[id]?.[level-1]||'Ausgebaut'}
 function warehouseLevel(){return Math.max(0,Math.min(2,Math.floor(Number(logisticsState.level)||0)))}
 function initLogistics(){logisticsState.level=warehouseLevel();if(!logisticsState.enabled||typeof logisticsState.enabled!=='object')logisticsState.enabled={};if(!Array.isArray(logisticsState.report))logisticsState.report=[]}
@@ -1009,7 +1230,7 @@ function hud(){
  $('res').innerHTML=budget().map((v,i)=>`<div class="stat" title="${budgetNames[i]}"><svg viewBox="0 0 24 24"><path d="${resourceIcons[i]}"/></svg><div><small>${budgetNames[i]}</small>${number(v)}</div></div>`).join('');
  let u=units.find(v=>v.id===selected);
  $('unit').textContent=u?unitTitle(u)+' · '+commandUnit(u).readiness+' %':'Veyra · Runde '+turn;
- $('desc').textContent=u?commandBusy(u.id)?'Im Einsatz · Bewegung gesperrt':'Freies Gelände als Ziel wählen.':worldVisible?'Einheit oder Stadt antippen · Ziehen verschiebt die Karte':free?'Freies Spiel':'Heimatfront · '+(campaign.hard?'Schwer':'Normal');
+ $('desc').textContent=u?commandBusy(u.id)?'Im Einsatz · Bewegung gesperrt':'Freies Gelände als Ziel wählen.':worldVisible?'Land antippen · Ziehen verschiebt die Karte':free?'Freies Spiel':'Heimatfront · '+(campaign.hard?'Schwer':'Normal');
  if(view){
   view.ring.visible=!!u;
   if(u)view.ring.position.set(u.x,groundY(u.x,u.z)+.2,u.z)
@@ -1070,7 +1291,7 @@ function help(){
  <h3>Verteidigung</h3><p>Wald und Gebäude senken den Schaden um 9. Deckung verringert ihn zusätzlich um 15. Unbewegte Einheiten ohne Befehl heilen bei vorhandener Nahrung 8 Lebenspunkte (LP). Für 15 Nahrung heilst du aktiv bis zu 35 LP.</p>
  <p>Der Westhof liefert 15 Nahrung je Runde. Das Nordwerk bringt 5 zusätzlichen Schaden pro Treffer. Eine neue Einheit pro Runde kann die Front verstärken, maximal fünf gleichzeitig.</p>
  <p>Der Gegner greift nach deinem Zug an oder rückt vor. Verstärkung kommt in Runde 3, 5 und 7. Tippe ausserhalb deiner Reichweite auf einen Gegner, um sein Ziel zu sehen.</p>
- <h3>3D-Welt und freies Spiel</h3><p>„3D-Figuren“ schaltet auf der Taktikkarte bewegliche Modelle ein. „3D-Welt“ zeigt die Landesansicht. Befehle für die Heimatfront erteilst du auf der Taktikkarte. Im freien Spiel verwaltest du dein Land ohne Zeitlimit auf einem separaten Spielstand.</p>
+ <h3>3D-Welt und freies Spiel</h3><p>„Weltkarte“ zeigt die Staatsgebiete. Dein Land Veyra trägt einen Stern. Tippe auf ein Gebiet oder seinen Namen, um die Verwaltung zu prüfen. Mit „West“, „Ost“ und „Süd“ vergrösserst du die Inseln. „Beziehungen“ färbt die Länder nach ihrem Verhältnis zu Veyra.</p><p>„3D-Figuren“ schaltet auf der Taktikkarte bewegliche Modelle ein. „3D-Welt“ zeigt die Landesansicht. Befehle für die Heimatfront erteilst du auf der Taktikkarte. Im freien Spiel verwaltest du dein Land ohne Zeitlimit auf einem separaten Spielstand.</p>
  <button class="primary" data-act="close">Verstanden</button>`)
 }
 function reserve(){
@@ -1083,14 +1304,7 @@ function reserve(){
  <button data-open="tank" ${cash<340||stock.Stahl<20?'disabled':''}>Panzer · 340 Geld + 20 Stahl</button>
  <p>Einheiten mit weniger als 30 LP erholen sich in Reserve.</p>`)
 }
-function countryActions(n){
- if(n==='Veyra')return governmentMenu();
- commandCountry=dipCountry=intelCountry=n;
- modal(n,`<p>${regionStatus(n)} · Beziehung ${relations[n]}/100</p>
- <button data-open="diplomacy">Diplomatie & Handel</button>
- <button data-open="operations">Einsatzleitung</button>
- <button data-open="intel">Geheimdienst</button>`)
-}
+
 function endDialog(){
  const c=campaign;
  modal(c.result==='win'?'Sieg in Veyra':'Verteidigung gescheitert',`<p>${c.result==='win'?'Veyra hat alle vier Wellen überstanden. Beide Aussenposten gehören dir.':!c.integrity?'Die dritte feindliche Einheit hat die Stadt erreicht.':'Am Ende der letzten Runde fehlte die Kontrolle über '+[21,25].filter(k=>!c.held.includes(k)).map(k=>forts[k]).join(' und ')+'.'}</p>
@@ -1105,7 +1319,7 @@ function options(){
  ${free?'':'<h3>Neue Kampagne</h3><p>Auf „Schwer“ hat jede Welle eine zusätzliche Einheit und jeder Gegner 16 LP mehr.</p><button data-restart="normal">Normal starten</button><button data-restart="hard">Schwer starten</button>'}`)
 }
 function changeMode(mode){
- const u=new URL(location.href);
+ const u=new URL(location.href);u.hash='';
  if(mode==='frei')u.searchParams.set('spiel','frei');else u.searchParams.delete('spiel');
  location.assign(u.href)
 }
@@ -1115,7 +1329,7 @@ function stopWorld(err){
  notice('3D ist gerade nicht verfügbar. Du kannst auf der Karte weiterspielen.')
 }
 function showView(on){
- worldVisible=on;document.body.classList.toggle('world',on);
+ worldVisible=on;$('landNames').hidden=!on;document.body.classList.toggle('world',on);
  $('scene').hidden=$('worldBar').hidden=!on;
  $('swap').textContent=on?(free?'Übersicht':'Taktikkarte'):'3D-Welt';
  $('worldAction').textContent=free?'Runde beenden →':'Zur Taktikkarte';closePanel();
@@ -1132,10 +1346,195 @@ async function openWorld(){
  }catch(err){stopWorld(err)}
  finally{loading=false}
 }
-function visit(x,z,d){
+async function visit(x,z,d,resources=false){
  hideModal();target.set(x,0,z);dist=d;pitch=.89;selected=null;
- openWorld()
+ await openWorld();
+ if(resources&&worldVisible)view?.setResourceLayer(true)
 }
+
+// Political atlas. It is deliberately independent of WebGL and turn processing.
+let atlasNation=homeland,atlasScope=-1,diplomatic=false,atlasPrepared=false;
+function prepareAtlas(){
+ if(atlasPrepared)return;
+ for(let s of islands){
+  s.coast=coastPath(s);s.shade=relief(s);
+  for(const n of s.members)n.poly='M'+borderPolygon(n).map(v=>v.map(x=>x.toFixed(3)).join(' ')).join('L')+'Z'
+ }
+ atlasPrepared=true
+}
+function nationColor(n){return diplomatic?statusOf(n).color:n.color}
+function nationDot(n){return `<i class="nationDot" style="--country:${nationColor(n)}"></i>`}
+function countryText(n){
+ const c=commandState.conflicts[n.name],r=commandState.regions[n.name];
+ return (n===homeland?'★ ':'')+n.name+(r?.administered?' ◆':c?.active?' ⚔':'')
+}
+function outline(s,i){
+ const active=s.members.includes(atlasNation);
+ const id='coast'+i;
+ const reliefImage=`<image href="${s.shade}" x="${-s.w/2}" y="${-s.h/2}" width="${s.w}" height="${s.h}" preserveAspectRatio="none" pointer-events="none"/>`;
+ return `<g transform="translate(${s.chart[0]} ${s.chart[1]}) scale(${s.chart[2]})">
+  <defs><path id="${id}" d="${s.coast}" fill-rule="evenodd" clip-rule="evenodd"/>
+  <clipPath id="isle${i}"><use href="#${id}" clip-rule="evenodd"/></clipPath></defs>
+  <g stroke-linejoin="round" fill="none" pointer-events="none">
+   <use href="#${id}" stroke="#5a9ca5" stroke-opacity=".29" stroke-width="12"/>
+   <use href="#${id}" stroke="#205061" stroke-width="11"/>
+   <use href="#${id}" stroke="#72b0ad" stroke-opacity=".4" stroke-width="6.7"/>
+   <use href="#${id}" stroke="#081c26" stroke-width="3.2"/>
+  </g>
+  <g clip-path="url(#isle${i})">
+   ${s.members.map(n=>`<path data-land="${n.name}" class="province" fill="${nationColor(n)}" d="${n.poly}"><title>${n.name} · ${statusOf(n).label}</title></path>`).join('')}
+   ${reliefImage}
+   <g pointer-events="none" fill="none">
+   ${s.members.map(n=>`<path stroke="#ffeec6" stroke-width=".44" d="${n.poly}"/>`).join('')}
+   ${s.members.filter(n=>commandState.conflicts[n.name]?.active).map(n=>`<path stroke="#6f231b" stroke-width="1.6" stroke-dasharray="3 1.5" d="${n.poly}"/>`).join('')}
+   ${active?`<path d="${atlasNation.poly}" stroke="#13252b" stroke-width="3.3"/><path d="${atlasNation.poly}" stroke="#fff5cc" stroke-width="1.9"/><path d="${atlasNation.poly}" fill="url(#chosenStripe)"/>`:''}
+   </g>
+  </g>
+  <use href="#${id}" fill="none" stroke="#fff1bf" stroke-width=".64" pointer-events="none"/>
+ </g>`
+}
+function atlasName(n){
+ const s=islands[n.island],[cx,cz,scale]=s.chart;
+ const zoom=atlasScope!==-1,small=$('chart').clientWidth<540;
+ const fs=zoom?(small?6.55:4.8):(small?9.85:8.15);
+ const active=n===atlasNation,home=n===homeland;
+ const name=countryText(n),len=(name.length+(home?1:0))*.57*fs+fs*1.15;
+ const h=fs*1.76;
+ // Leader dots show actual capitals when an island is enlarged.
+ const px=cx+(n.x-s.x)*scale,pz=cz+(n.z-s.z)*scale;
+ const x=cx+n.label[0]*scale, y=cz+n.label[1]*scale;
+ const ly=zoom&&Math.abs(y-pz)<h*.85?pz+(y>pz?1:-1)*(h*.95):y;
+ const fg=home?'#19292d':active?'#172732':'#fffefa',bg=home?'#ffdc84':active?'#fff4d2':'#0a202cef';
+ return `${zoom?`<path pointer-events="none" d="M${x} ${ly} L${px} ${pz}" stroke="#202e32" stroke-width=".7"/><circle pointer-events="none" cx="${px}" cy="${pz}" r="2" fill="#ffebb7" stroke="#11242c" stroke-width=".9"/>`:''}
+  <g class="mapLabel" tabindex="0" role="button" data-land="${n.name}" aria-pressed="${active}" aria-label="${n.name} · ${statusOf(n).label}">
+  <rect class="labelBox" x="${x-len/2}" y="${ly-h/2}" width="${len}" height="${h}" rx="${fs*.33}" fill="${bg}" stroke="${active?'#fff6df':'#132d39'}" stroke-width="${active?.95:.36}"/>
+  <text x="${x}" y="${ly+fs*.34}" class="landTitle" fill="${fg}" font-size="${fs}">${name}</text>
+ </g>`
+}
+function compass(){
+ return `<g transform="translate(283 214)" fill="#a5c4bb" stroke="#a5c4bb" pointer-events="none">
+ <circle r="25" stroke-width=".55" fill="none"/><circle r="21.5" stroke-width=".3" fill="none"/>
+ ${Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45}) scale(${i%2?.66:1})"><path d="M0 -27L4 -4 0 0Z" fill="#b1cfc1" stroke-width=".3"/><path d="M0 -27L-4 -4 0 0Z" fill="#3b646a" stroke-width=".3"/></g>`).join('')}
+ <circle r="3" fill="#e2bd76" stroke="#193d47" stroke-width="1"/>
+ <g text-anchor="middle" stroke="none" font-family="Georgia" font-size="7.5"><text y="-30">N</text><text x="32" y="2.5">O</text><text y="36">S</text><text x="-32" y="2.5">W</text></g></g>`
+}
+function atlasMap(){
+ const s=islands[atlasScope],zoom=!!s;
+ let box='0 0 350 292';
+ if(zoom)box=[s.chart[0]-92,s.chart[1]-77,184,154].join(' ');
+ const state=Object.values(commandState.conflicts).some(c=>c.active);
+ const visible=zoom?s.members:countries;
+ const grid=`<defs>
+  <pattern id="oceanGrid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" stroke="#caeee9" stroke-width=".32" opacity=".24" fill="none"/></pattern>
+  <pattern id="chosenStripe" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V4" stroke="#fff" stroke-width="1.3" opacity=".31"/></pattern>
+ </defs>`;
+ $('chart').innerHTML=`<svg role="group" aria-label="Politische Karte von Nerath" viewBox="${box}">${grid}
+ <rect x="-100" y="-60" width="600" height="440" fill="url(#oceanGrid)"/>
+ ${zoom?'':compass()}
+ ${islands.map((v,i)=>!zoom||s===v?outline(v,i):'').join('')}
+ ${visible.map(atlasName).join('')}</svg>`;
+ const key=(color,t)=>`<span class="keyBit"><i style="--country:${color}"></i>${t}</span>`;
+ const types=new Map(visible.map(n=>{let a=statusOf(n);return [a.key,a]}));
+ $('chartKey').innerHTML=(diplomatic?[...types.values()].map(a=>key(a.color,a.label)).join(''):
+  '<span class="keyBit"><em>★</em> Dein Land</span><span class="keyBit"><i style="background:repeating-linear-gradient(115deg,#b1c8bf 0 2px,#516970 2px 4px)"></i>Auswahl</span>'+
+  (zoom?'<span class="keyBit"><em>●</em> Hauptstadt</span>':'<span class="keyBit">12 Länder · 3 Inseln</span>'))+
+  (state?'<span class="keyBit">⚔ Konflikt</span>':'')+
+  (Object.values(commandState.regions).some(r=>r.administered)?'<span class="keyBit">◆ Zone unter Veyra</span>':'');
+ $('politicsMode').setAttribute('aria-pressed',String(diplomatic));
+ $('scopes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.scope===atlasScope)))
+}
+function holdings(n){
+ if(n!==homeland){
+  const [,outgoing,incoming]=foreignProfiles[n.name];
+  return '<div class="countryStat"><span>Export · Import</span><b>'+outgoing+' · '+incoming+'</b></div>'
+ }
+ const factories=buildings.filter(b=>b.type==='Factory').length;
+ const farms=buildings.filter(b=>b.type==='Farm').length;
+ return '<details id="holdings"><summary>Standorte von Veyra</summary><p>'+factories+' × Fabrik · '+farms+' × Farm</p>'+
+  resourceSites.map(r=>'<button data-site="'+r.id+'">'+r.name+' · Stufe '+resourceLevel(r.id)+' ↗</button>').join('')+
+  '<small>Standort in der 3D-Welt öffnen</small></details>'
+}
+function countrySheet(){
+ const n=atlasNation,k=n.name,home=n===homeland,r=commandState.regions[k],war=commandState.conflicts[k]?.active;
+ const a=foreignState.agreements[k],s=islands[n.island],st=statusOf(n);
+ const stat=(label,value)=>`<div class="countryStat"><span>${label}</span><b>${value}</b></div>`;
+ const owned=home?'Veyra · dein Land':k;
+ const relationsText=home?'Heimatland':st.label+' · '+relations[k]+'/100';
+ const links=home?[]:[a?.alliance?'Bündnis':'',a?.peace?'Nichtangriffspakt':'',pacts[k]?(tradeActive(k)?'Handel':'Handel ausgesetzt'):''].filter(Boolean);
+ const outpost=k=>`<b>${forts[k]}</b> · ${campaign.held.includes(k)?'Veyra':'Gegner'}`;
+ const zone=r?.administered?'Veyra verwaltet vorläufig eine Zone. Das Land bleibt Teil von '+k+'.':r?.influence?'Eine Zone ist umkämpft. '+k+' bleibt souverän.':'Aktiver Konflikt mit Veyra. Die Landesgrenzen gelten weiterhin.';
+ $('countryData').innerHTML=`<div class="eyebrow">${s.title} · ${n.focus}</div>
+  <div id="countryCaption">${nationDot(n)}<h3>${k}</h3></div>
+  ${stat('Staatsgebiet',owned)}
+  ${stat('Verwaltung',r?.administered?k+' und Veyra (Zone)':k)}
+  ${home?stat('Einwohner',number(government.population)):stat('Beziehung',relationsText)}
+  ${war?`<div class="countryLine">${stat('Einfluss von Veyra',r.influence+'/100')}<p class="warn">${zone}</p></div>`:''}
+  ${home&&campaign?`<div class="countryLine"><div class="eyebrow">Heimatfront</div><p class="note">${outpost(21)}<br>${outpost(25)}</p></div>`:''}
+  ${home&&!campaign?stat('Bodeneinheiten',units.length):''}
+  ${!home?`<div class="countryLine">${stat('Einwohner',number(foreignState.countries[k].population))}${stat('Verträge',links.join(' · ')||'Keine')}</div>`:''}${holdings(n)}`;
+ $('countryButtons').innerHTML=`<button class="primary wide" data-chart-action="show">In 3D ansehen</button>${home?'<button data-chart-action="government">Verwaltung</button><button data-chart-action="council">Staatsrat</button>':'<button data-chart-action="diplomacy">Diplomatie</button><button data-chart-action="operations">Einsatzleitung</button>'}`;
+ $('countryPicker').innerHTML='<div class="eyebrow">Land auswählen</div>'+countries.map(c=>`<button data-land="${c.name}" aria-pressed="${c===n}">${nationDot(c)}${countryText(c)}</button>`).join('')
+}
+function chooseCountry(n,focus=false){
+ if(!n)return;
+ atlasNation=n;if(atlasScope!==-1)atlasScope=n.island;
+ atlasMap();countrySheet();
+ if(focus)$('chart').querySelector('.mapLabel[aria-pressed="true"]')?.focus({preventScroll:true})
+}
+function openAtlas(n=atlasNation,regional=false){
+ if(typeof n==='string')n=countryByName(n);
+ if(!n)n=homeland;
+ closePanel();hideModal();$('tip').hidden=true;prepareAtlas();
+ diplomatic=false;atlasScope=regional?n.island:-1;
+ $('atlasRound').textContent='Nerath · Runde '+turn;
+ $('atlas').showModal();$('atlas').scrollTop=0;
+ chooseCountry(n)
+}
+$('scopes').innerHTML=['Welt',...islands.map(s=>s.short)].map((label,i)=>`<button data-scope="${i-1}">${label}</button>`).join('');
+$('atlasClose').onclick=()=>$('atlas').close();
+$('atlas').addEventListener('close',()=>{if(worldVisible)view?.resume()});
+$('openAtlas').onclick=$('world').onclick=()=>openAtlas();
+$('politicsMode').onclick=()=>{diplomatic=!diplomatic;atlasMap();countrySheet()};
+$('atlas').addEventListener('keydown',e=>{
+ if(e.key==='Escape')e.stopPropagation();
+ if(e.target.matches('.mapLabel')&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault();chooseCountry(countryByName(e.target.dataset.land),true)
+ }
+});
+$('atlas').addEventListener('click',e=>{
+ const b=e.target.closest('[data-land],button');if(!b)return;
+ const d=b.dataset;
+ if(d.land){
+  const picker=b.closest('#countryPicker');
+  chooseCountry(countryByName(d.land));
+  if(picker&&innerWidth<=840)$('atlas').scrollTop=0;
+  return
+ }
+ if(d.scope!==undefined){
+  atlasScope=+d.scope;
+  const s=islands[atlasScope];
+  chooseCountry(s&&s!==islands[atlasNation.island]?s.members[0]:atlasNation);
+  return
+ }
+ if(d.site){
+  const r=resourceSites.find(s=>s.id===d.site);
+  if(r){$('atlas').close();visit(r.x,r.z,48,true)}
+  return
+ }
+ if(d.chartAction){
+  const n=atlasNation;
+  $('atlas').close();
+  if(d.chartAction==='show')return visit(n.x,n.z,innerWidth<650?98:90);
+  if(n!==homeland)commandCountry=dipCountry=n.name;$(d.chartAction).click()
+ }
+});
+let mapWidth=0;
+new ResizeObserver(([entry])=>{
+ const w=entry.contentRect.width;
+ if($('atlas').open&&atlasPrepared&&w&&mapWidth!==w){mapWidth=w;atlasMap()}
+}).observe($('chart'));
+
+
 function bind(){
  $('figures').onclick=toggleFigures;
  $('swap').onclick=()=>worldVisible?showView(false):openWorld();
@@ -1170,7 +1569,7 @@ function bind(){
   const d=el.dataset;
   if(d.k!==undefined)return tileOrder(+d.k);
   if(d.squad)return selectSquad(campaign.squads.find(u=>u.id===+d.squad));
-  if(d.country)return countryActions(d.country);
+  if(d.country)return openAtlas(d.country,true);
   if(d.nation){dipCountry=d.nation;return diplomacy()}
   if(d.open){hideModal();return $(d.open).click()}
   if(d.pick){selected=+d.pick||null;let u=jointUnit(selected);if(u){target.set(u.x,0,u.z);dist=48}hideModal();hud();return}
@@ -1194,7 +1593,11 @@ bind();
 $('campaign').hidden=free;$('sandbox').hidden=!free;
 if(!free)paintPass();
 hud();
-if(free)openWorld();
+if(location.hash==='#weltkarte'){
+ openAtlas(homeland);
+ if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.pathname+location.search);
+}
+else if(free)openWorld();
 else if(campaign.result)endDialog();
 
 function createWorld(THREE){
@@ -1205,15 +1608,15 @@ function toWorld(v){return v*WORLD_SCALE}
 function toLogical(v){return v/WORLD_SCALE}
 const worldRoot=new THREE.Group();worldRoot.scale.setScalar(WORLD_SCALE);scene.add(worldRoot);
 const modelScale=1/WORLD_SCALE;
-const camera=new THREE.PerspectiveCamera(47,innerWidth/innerHeight,.1,1600);let yaw=.38;const ambient=new THREE.HemisphereLight(0xe9f6ff,0x526a4c,2.2);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffebc4,3);sun.position.set(toWorld(-50),toWorld(100),toWorld(25));sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-152;sun.shadow.camera.right=152;sun.shadow.camera.top=152;sun.shadow.camera.bottom=-152;sun.shadow.normalBias=.03;scene.add(sun);
+const camera=new THREE.PerspectiveCamera(47,innerWidth/innerHeight,.1,2400);let yaw=0;const ambient=new THREE.HemisphereLight(0xe9f6ff,0x526a4c,2.2);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffebc4,3);sun.position.set(toWorld(-50),toWorld(100),toWorld(25));sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-152;sun.shadow.camera.right=152;sun.shadow.camera.top=152;sun.shadow.camera.bottom=-152;sun.shadow.normalBias=.03;scene.add(sun);
 const mat=(c,r=1)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const grass=mat(0x54794c),forest=mat(0x365d39),stone=mat(0x869486),roof=mat(0x8d463b),wall=mat(0xa8a99a),metal=mat(0x5b7063),dark=mat(0x293d37),gold=mat(0xc6b67e),water=new THREE.MeshStandardMaterial({color:0x29697e,roughness:.32,metalness:.1,transparent:true,opacity:.93});
 function mesh(geo,m,x=0,y=0,z=0,parent=worldRoot){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}function box(w,h,d,m,x,y,z,parent){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent)}function cylinder(rt,rb,h,m,x,y,z,parent,n=9){return mesh(new THREE.CylinderGeometry(rt,rb,h,n),m,x,y,z,parent)}function sphere(r,m,x,y,z,parent){return mesh(new THREE.SphereGeometry(r,8,6),m,x,y,z,parent)}
-const waterMesh=mesh(new THREE.PlaneGeometry(850,850),water,0,-1.3,0);waterMesh.rotation.x=-Math.PI/2;waterMesh.castShadow=false;
+const waterMesh=mesh(new THREE.PlaneGeometry(3000,3000),water,0,-1.3,0);waterMesh.rotation.x=-Math.PI/2;waterMesh.castShadow=false;
 const groundGeo=new THREE.PlaneGeometry(138,138,100,100);groundGeo.rotateX(-Math.PI/2);const p=groundGeo.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),edge=Math.max(Math.abs(x),Math.abs(z));p.setY(i,height(x,z))}groundGeo.computeVertexNormals();
 const terrainColors=[];const low=new THREE.Color(0x486f50),mid=new THREE.Color(0x6b8660),high=new THREE.Color(0x879184),peak=new THREE.Color(0xb5b7a8);
 for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i);let col=y<0?low.clone():y<1.5?low.clone().lerp(mid,Math.max(0,y/1.5)):y<3?mid.clone().lerp(high,(y-1.5)/1.5):high.clone().lerp(peak,Math.min(1,(y-3)/8));if(y>7)col.lerp(new THREE.Color(0xe5e9e5),Math.min(1,(y-7)/4));if(y<.5&&Math.max(Math.abs(x),Math.abs(z))>44)col.lerp(new THREE.Color(0xb8ac84),Math.max(0,1-Math.abs(y+.2)/2));let broad=.96+.07*Math.sin(x*.16+z*.11)+.045*Math.cos(z*.3-x*.08);let slope=1-groundGeo.attributes.normal.getY(i);col.lerp(new THREE.Color(0x858778),Math.min(.45,Math.max(0,slope-.12)*.8));col.multiplyScalar(broad*(.96+rndColor(x,z)*.08));terrainColors.push(col.r,col.g,col.b)}
 groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(terrainColors,3));
-function surfaceTexture(kind){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle=kind==='ground'?'#c2c5b8':'#74868a';ctx.fillRect(0,0,256,256);let seed=719;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}for(let i=0;i<9000;i++){let x=rand()*256,y=rand()*256,v=Math.floor(110+rand()*130);ctx.fillStyle='rgba('+v+','+v+','+v+',0.32)';ctx.fillRect(x,y,1+rand()*5,1+rand()*3)}if(kind==='water'){for(let i=0;i<500;i++){ctx.strokeStyle='rgba(230,245,250,0.13)';ctx.beginPath();let x=rand()*256,y=rand()*256;ctx.moveTo(x,y);ctx.quadraticCurveTo(x+6,y-2,x+12+rand()*14,y);ctx.stroke()}}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='ground'?32:18,kind==='ground'?32:18);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
+function surfaceTexture(kind){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle=kind==='ground'?'#c2c5b8':'#74868a';ctx.fillRect(0,0,256,256);let seed=719;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}for(let i=0;i<9000;i++){let x=rand()*256,y=rand()*256,v=Math.floor(110+rand()*130);ctx.fillStyle='rgba('+v+','+v+','+v+',0.32)';ctx.fillRect(x,y,1+rand()*5,1+rand()*3)}if(kind==='water'){for(let i=0;i<500;i++){ctx.strokeStyle='rgba(230,245,250,0.13)';ctx.beginPath();let x=rand()*256,y=rand()*256;ctx.moveTo(x,y);ctx.quadraticCurveTo(x+6,y-2,x+12+rand()*14,y);ctx.stroke()}}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='ground'?32:64,kind==='ground'?32:64);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
 const groundTexture=surfaceTexture('ground'),waterTexture=surfaceTexture('water');water.map=waterTexture;water.bumpMap=waterTexture;water.bumpScale=.18;water.roughness=.38;water.needsUpdate=true;
 const terrain=mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,map:groundTexture,bumpMap:groundTexture,bumpScale:.16,roughness:.96}));terrain.castShadow=false;
 const bark=mat(0x65513a),leafMats=[forest,mat(0x496b39),mat(0x63814a)],trunkGeo=new THREE.CylinderGeometry(.22,.34,2.8,7),pineGeo=new THREE.ConeGeometry(2.2,4,8),leafGeo=new THREE.IcosahedronGeometry(2.1,1);
@@ -1256,10 +1659,9 @@ else if(type==='Farm'){box(19,.16,12.8,m.soil,0,.1,12,d);for(let i=0;i<10;i++){l
 else{box(9.2,.18,3,m.concrete,0,.13,5,d);box(2.1,3.2,.2,m.dark,0,1.85,3.61,d);for(let side of [-1,1]){box(1.3,.6,1.3,m.hedge,side*3.4,.35,5.2,d);box(1.6,.2,1.3,m.light,side*3.4,.1,5.2,d)}} 
 group.userData={building:true,name,type};return group}
 buildings.forEach(b=>b.obj=building(b.x,b.z,b.type,b.name));
-const borderMat=new THREE.MeshBasicMaterial({color:0xf1d999,transparent:true,opacity:.92});
-for(let x=-48;x<48;x+=2)for(let z=-48;z<48;z+=2){if(groundY(x,z)>-.8&&groundY(x+2,z)>-.8&&nationAt(x,z)!==nationAt(x+2,z)){let q=box(.20,.10,2,borderMat,x+1,groundY(x+1,z)+.18,z);q.castShadow=false}if(groundY(x,z)>-.8&&groundY(x,z+2)>-.8&&nationAt(x,z)!==nationAt(x,z+2)){let q=box(2,.10,.20,borderMat,x,groundY(x,z+1)+.18,z+1);q.castShadow=false}}
+
 const houseWall=mat(0xa99c85),houseRoof=mat(0x66504a);
-for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);if(p.getY(i)<-.5)continue;let color=new THREE.Color().fromBufferAttribute(groundGeo.attributes.color,i);color.lerp(new THREE.Color(nationAt(x,z).color),.12);groundGeo.attributes.color.setXYZ(i,color.r,color.g,color.b)}groundGeo.attributes.color.needsUpdate=true;
+
 function smallHouse(x,z,y,h,w,d){let g=new THREE.Group();worldRoot.add(g);g.position.set(x,y,z);g.scale.setScalar(modelScale);box(w,h,d,houseWall,0,h/2,0,g);let roof=mesh(new THREE.ConeGeometry(w*.87,2.2,4),houseRoof,0,h+1,0,g);roof.rotation.y=Math.PI/4;let detail=detailGroup(g),m=townMaterials;box(w+.6,.18,d+.65,m.concrete,0,.09,0,detail);box(.65,1.15,.13,m.dark,0,.66,d/2+.08,detail);for(let side of [-1,1]){box(.58,.65,.12,m.glass,side*w*.29,h*.62,d/2+.09,detail);box(.65,.1,.18,m.light,side*w*.29,h*.62-.38,d/2+.13,detail)}box(.4,1.2,.4,m.brick,w*.24,h+.85,-d*.2,detail);return g}
 for(const n of nations){for(let i=0;i<7;i++){let angle=i*Math.PI*2/7,rad=13+(i%2)*5,x=n.x+Math.cos(angle)*rad,z=n.z+Math.sin(angle)*rad;if(Math.abs(x)>49||Math.abs(z)>49||nationAt(x,z)!==n||groundY(x,z)<-.8)continue;let y=groundY(x,z),h=2.8+rnd(x,z)*3;smallHouse(x,z,y,h,3.2,3.8)}}
 function road(a,b){let dx=b.x-a.x,dz=b.z-a.z,steps=Math.max(2,Math.ceil(Math.hypot(dx,dz)*2)),pts=[];for(let i=0;i<=steps;i++){let t=i/steps;pts.push([a.x+dx*t,a.z+dz*t])}ribbon(pts,1.9,shoulder,.13);ribbon(pts,1.45,asphalt,.18);for(let i=2;i<pts.length-2;i+=7)ribbon(pts.slice(i,i+3),.07,lineMat,.21)}
@@ -1282,9 +1684,100 @@ const remoteTerrain=[];
 for(const [cx,cz,climate] of [[218,-18,1],[-35,210,2]]){let geo=new THREE.PlaneGeometry(160,145,90,82);geo.rotateX(-Math.PI/2);let pos=geo.attributes.position,colors=[];for(let i=0;i<pos.count;i++){let x=pos.getX(i)+cx,z=pos.getZ(i)+cz,y=regionalHeight(x,z,cx,cz,climate);pos.setXYZ(i,x,y,z);let c=new THREE.Color(climate===1?0x637c65:0xa39968);if(y<.5)c.setHex(0xb6a582);if(y>5)c.lerp(new THREE.Color(0x858b80),Math.min(1,(y-5)/5));if(y>9)c.lerp(new THREE.Color(0xe1e4dc),Math.min(1,(y-9)/4));colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();let m=mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:groundTexture,roughness:1}));m.castShadow=false;remoteTerrain.push(m);
 for(const n of remoteRegions.filter(n=>Math.hypot(n.x-cx,n.z-cz)<90)){let y=regionalHeight(n.x,n.z,cx,cz,climate);smallHouse(n.x,n.z,y,5,5,5);for(let j=0;j<6;j++){let a=j*Math.PI/3,x=n.x+Math.cos(a)*12,z=n.z+Math.sin(a)*12,h=2+rnd(x,z)*3,gy=regionalHeight(x,z,cx,cz,climate);if(gy>-.8)smallHouse(x,z,gy,h,3,3)}makeLabel(n.name,n.x,n.z);labels[labels.length-1].position.y=y+13}
 }
-const remoteBorderPositions=[];
-for(const [cx,cz,climate] of [[218,-18,1],[-35,210,2]]){let group=remoteRegions.filter(n=>Math.hypot(n.x-cx,n.z-cz)<90);let nearest=(x,z)=>group.reduce((a,b)=>Math.hypot(x-a.x,z-a.z)<Math.hypot(x-b.x,z-b.z)?a:b);for(let x=cx-70;x<cx+70;x+=3)for(let z=cz-60;z<cz+60;z+=3){let y=regionalHeight(x,z,cx,cz,climate);if(y<-.7)continue;for(let [dx,dz] of [[3,0],[0,3]]){let yy=regionalHeight(x+dx,z+dz,cx,cz,climate);if(yy<-.7||nearest(x,z)===nearest(x+dx,z+dz))continue;let mx=x+dx/2,mz=z+dz/2;for(let side of [-1,1]){let px=mx+side*dz/2,pz=mz+side*dx/2;remoteBorderPositions.push(px,regionalHeight(px,pz,cx,cz,climate)+.25,pz)}}}}
-const remoteBorderGeo=new THREE.BufferGeometry();remoteBorderGeo.setAttribute('position',new THREE.Float32BufferAttribute(remoteBorderPositions,3));worldRoot.add(new THREE.LineSegments(remoteBorderGeo,new THREE.LineBasicMaterial({color:0xf1d999,transparent:true,opacity:.95})));
+
+// Overlay borders follow the same bisectors as the atlas. Sample the terrain
+// along both edges of each strip so the line hugs mountains and valleys.
+const surfaces=[terrain,...remoteTerrain];
+let tintOn=true;
+const terrainLayers=surfaces.map((surface,i)=>{
+ const {position,color}=surface.geometry.attributes;
+ const natural=color.array.slice(),tinted=color.array.slice();
+ const rgb=new THREE.Color(),hue=new THREE.Color();
+ for(let v=0;v<position.count;v++){
+  if(position.getY(v)<=seaLevel)continue;
+  const n=nationAt(position.getX(v),position.getZ(v),i);
+  const factor=Math.max(.5,Math.min(.87,.78-position.getY(v)*.018));
+  rgb.fromBufferAttribute(color,v).lerp(hue.set(n.color),factor).toArray(tinted,v*3)
+ }
+ return {color,natural,tinted}
+});
+function mapColors(){
+ for(const {color,natural,tinted} of terrainLayers){color.array.set(tintOn?tinted:natural);color.needsUpdate=true}
+ $('territoryTint').textContent='Länderfarben: '+(tintOn?'An':'Aus')
+}
+mapColors();
+$('territoryTint').onclick=()=>{tintOn=!tintOn;mapColors()};
+function borderStrips(width,offset,color){
+ const verts=[];
+ for(let s of islands)for(let n of s.members){
+  const poly=borderPolygon(n);
+  for(let j=0;j<poly.length;j++){
+   const a=poly[j],b=poly[(j+1)%poly.length];
+   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+   if(len<.01||dx<-.00001||(Math.abs(dx)<.00001&&dz<0))continue;
+   if(Math.abs((a[0]+b[0])/2)>=s.w/2-.001||Math.abs((a[1]+b[1])/2)>=s.h/2-.001)continue;
+   const count=Math.ceil(len/.55);
+   function corner(k,dir){
+    const x=s.x+a[0]+dx*k/count-dz/len*dir*width/2,z=s.z+a[1]+dz*k/count+dx/len*dir*width/2;
+    return [x,s.altitude(x,z)+offset,z]
+   }
+   for(let k=0;k<count;k++){
+    const p=corner(k,1),q=corner(k,-1),r=corner(k+1,-1),t=corner(k+1,1);
+    if(Math.min(p[1],r[1])<seaLevel+offset)continue;
+    verts.push(...p,...q,...r,...r,...t,...p)
+   }
+  }
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ const strip=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide}));
+ worldRoot.add(strip)
+}
+borderStrips(.83,.24,0x2a393d);borderStrips(.39,.30,0xffedb7);
+const nameTags=countries.map(n=>{
+ const node=document.createElement('button');node.className='countryTag'+(n===homeland?' homeTag':'');
+ node.dataset.tag=n.name;node.style.setProperty('--country',n.color);
+ node.setAttribute('aria-label',n.name+' auf der Weltkarte');
+ node.onclick=()=>openAtlas(n,true);
+ $('landNames').append(node);
+ const y=islands[n.island].altitude(n.x,n.z)+12;
+ return {node,n,anchor:new THREE.Vector3(toWorld(n.x),toWorld(y),toWorld(n.z))}
+});
+const projected=new THREE.Vector3();
+let lastProjection='';
+function positionNames(){
+ const key=[dist,pitch,yaw,target.x,target.z,innerWidth,innerHeight,labelMode,turn,commandState.history.length,worldVisible].join('|');
+ if(key===lastProjection)return;
+ lastProjection=key;camera.updateMatrixWorld(true);
+ scene.fog.density=weatherIndex===0?Math.min(.001875,.42/(dist*WORLD_SCALE)):(weatherIndex===1?.027:.015)/WORLD_SCALE;
+ const placed=[];
+ const top=innerWidth<=740?86:80,bottom=innerHeight-(innerWidth<=740?104:73);
+ for(const item of nameTags){
+  const {node,n,anchor}=item;
+  projected.copy(anchor).project(camera);
+  let x=(1+projected.x)*innerWidth*.5,y=(1-projected.y)*innerHeight*.5;
+  if(labelMode===2||projected.z>1||projected.z< -1||x<0||x>innerWidth||y<top||y>bottom){node.hidden=true;continue}
+  const title=countryText(n);
+  if(title!==item.title){
+   item.title=title;
+   node.innerHTML=(n===homeland?'':'<i class="nationDot"></i>')+title;
+  }
+  const width=Math.ceil(title.length*7.9+32);
+  const left=Math.round(Math.max(3,Math.min(innerWidth-width-3,x-width/2)));
+  const candidates=[0,-31,31,-62,62].map(d=>Math.round(y-15+d));
+  const pos=candidates.find(v=>v>=top-12&&v+29<=bottom+15&&!placed.some(box=>v+29>box.y&&v<box.y+29&&left+width>box.x&&left<box.x+box.width));
+  if(pos===undefined){node.hidden=true;continue}
+  placed.push({x:left,y:pos,width});
+  node.hidden=false;node.style.transform='translate('+left+'px,'+pos+'px)';node.style.width=width+'px'
+ }
+}
+function pickTerritory(){
+ const hit=ray.intersectObjects(surfaces,false)[0];
+ if(!hit||toLogical(hit.point.y)<=seaLevel)return;
+ const n=nationAt(toLogical(hit.point.x),toLogical(hit.point.z),surfaces.indexOf(hit.object));
+ openAtlas(n,true)
+}
+
+
 const banner=mat(0xd8c486);for(let i=0;i<8;i++){let angle=i*Math.PI/4,rad=19,x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;let post=cylinder(.12,.16,5,mat(0x6d4b37),x,groundY(x,z)+2.5,z);post.castShadow=false;box(1.5,.8,.12,banner,x+.75,groundY(x,z)+4.5,z)}
 const ring=mesh(new THREE.RingGeometry(2.8,3.15,40),new THREE.MeshBasicMaterial({color:0xffe18a,side:THREE.DoubleSide}),0,.2,0);ring.rotation.x=-Math.PI/2;ring.visible=false;ring.castShadow=false;
 function seaPosition(r,t){let pts=[r.from,...(r.via||[]),r.to],lengths=pts.slice(1).map((b,i)=>Math.hypot(b[0]-pts[i][0],b[1]-pts[i][1])),total=lengths.reduce((a,b)=>a+b,0),d=Math.max(0,Math.min(1,t))*total;let i=0;while(i<lengths.length-1&&d>lengths[i]){d-=lengths[i];i++}let a=pts[i],b=pts[i+1],f=lengths[i]?d/lengths[i]:0;return {x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,yaw:Math.atan2(a[0]-b[0],a[1]-b[1])}}
@@ -1378,16 +1871,24 @@ function updateArchitecture(){let visible=detailVisible(dist,detailMode);for(let
 $('cityDetails').onclick=()=>{detailMode=(detailMode+1)%3;$('cityDetails').textContent='Stadtdetails: '+['Auto','An','Aus'][detailMode];updateArchitecture()};
 let labelMode=0;const nationalNames=new Set([...nations,...remoteRegions].map(n=>n.name));
 function labelVisible(name,d,mode){return mode===2?false:mode===1?nationalNames.has(name):nationalNames.has(name)||d<=85}
-function updateMapLabels(){for(let l of labels){let national=nationalNames.has(l.userData.labelName);l.visible=labelVisible(l.userData.labelName,dist,labelMode);let w=national?(dist>210?19:12):8;l.scale.set(w,w/4,1)}}
+function updateMapLabels(){
+ for(let l of labels){
+  l.visible=!nationalNames.has(l.userData.labelName)&&labelVisible(l.userData.labelName,dist,labelMode);
+  if(l.visible)l.scale.set(9,2.25,1)
+ }
+ positionNames()
+}
 $('labelView').onclick=()=>{labelMode=(labelMode+1)%3;$('labelView').textContent='Namen: '+['Auto','Nur Länder','Aus'][labelMode];updateMapLabels()};
 $('regionalView').onclick=()=>{dist=112;pitch=1.05;notice('Landesansicht')};
 $('detailView').onclick=()=>{dist=48;pitch=.8;notice('Nahansicht')};
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let start=null,prevDist=0,panMode=true;
 function raycast(x,y){mouse.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCamera(mouse,camera);return ray}
-renderer.domElement.addEventListener('pointerdown',closePanel);$('cameraMode').onclick=()=>{panMode=!panMode;$('cameraMode').textContent=panMode?'Kamera: Schieben':'Kamera: Drehen';notice(panMode?'Ziehen verschiebt die Karte':'Ziehen dreht die Kamera')};$('overview').onclick=()=>{target.set(0,0,0);dist=440;pitch=1.4;yaw=0;target.set(80,0,85);selected=null;hud()};const canvas=renderer.domElement;canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);if(!start)start={x:e.clientX,y:e.clientY,drag:0};pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})});
-const pointers=new Map();canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let p=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){let q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);if(prevDist)dist=Math.max(28,Math.min(480,dist*prevDist/d));prevDist=d;if(start)start.drag=100}else{let dx=e.clientX-p.x,dy=e.clientY-p.y;if(panMode){target.x-=dx*Math.cos(yaw)*dist*.0017+dy*Math.sin(yaw)*dist*.0017;target.z+=dx*Math.sin(yaw)*dist*.0017-dy*Math.cos(yaw)*dist*.0017;target.x=Math.max(-130,Math.min(300,target.x));target.z=Math.max(-130,Math.min(300,target.z))}else{yaw-=dx*.008;pitch=Math.max(.32,Math.min(1.4,pitch+dy*.007))}if(start)start.drag+=Math.abs(dx)+Math.abs(dy)}});
-canvas.addEventListener('pointerup',e=>{if(pointers.size===1&&start&&start.drag<12){raycast(e.clientX,e.clientY);let hits=ray.intersectObjects(units.map(u=>u.mesh),true);if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.unit)obj=obj.parent;if(obj){selected=obj.userData.unit.id;notice(obj.userData.unit.type+' ausgewählt')}}else if(selected){let h=ray.intersectObject(terrain);if(h.length){let u=units.find(v=>v.id===selected);if(!u||commandBusy(u.id)){notice('Einheit ist im Einsatz');pointers.delete(e.pointerId);start=null;prevDist=0;return}let x=toLogical(h[0].point.x),z=toLogical(h[0].point.z);if(groundY(x,z)<-.8){notice('Wähle ein Ziel an Land')}else{u.tx=x;u.tz=z;save();notice('Einheit bewegt sich zum Ziel')}}}else{let city=[...nations,...remoteRegions].find(n=>{let pos=new THREE.Vector3(toWorld(n.x),toWorld(6),toWorld(n.z)).project(camera);return pos.z<1&&Math.hypot((pos.x-mouse.x)*innerWidth/2,(pos.y-mouse.y)*innerHeight/2)<35});if(city)countryActions(city.name)}hud()}pointers.delete(e.pointerId);if(!pointers.size){start=null;prevDist=0}});
-canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);start=null});canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(28,Math.min(480,dist*(e.deltaY>0?1.08:.92)))},{passive:false});
+renderer.domElement.addEventListener('pointerdown',closePanel);$('cameraMode').onclick=()=>{panMode=!panMode;$('cameraMode').textContent=panMode?'Kamera: Schieben':'Kamera: Drehen';notice(panMode?'Ziehen verschiebt die Karte':'Ziehen dreht die Kamera')};$('overview').onclick=()=>{if(innerWidth<810||innerHeight<490)return openAtlas();
+ dist=Math.min(780,Math.max(575,505/camera.aspect));pitch=1.51;yaw=0;target.set(85,0,97);selected=null;hud()};const canvas=renderer.domElement;canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);if(!start)start={x:e.clientX,y:e.clientY,drag:0};pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+const pointers=new Map();canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let p=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){let q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);if(prevDist)dist=Math.max(28,Math.min(780,dist*prevDist/d));prevDist=d;if(start)start.drag=100}else{let dx=e.clientX-p.x,dy=e.clientY-p.y;if(panMode){target.x-=dx*Math.cos(yaw)*dist*.0017+dy*Math.sin(yaw)*dist*.0017;target.z+=dx*Math.sin(yaw)*dist*.0017-dy*Math.cos(yaw)*dist*.0017;target.x=Math.max(-130,Math.min(300,target.x));target.z=Math.max(-130,Math.min(300,target.z))}else{yaw-=dx*.008;pitch=Math.max(.32,Math.min(1.4,pitch+dy*.007))}if(start)start.drag+=Math.abs(dx)+Math.abs(dy)}});
+canvas.addEventListener('pointerup',e=>{if(pointers.size===1&&start&&start.drag<12){raycast(e.clientX,e.clientY);let hits=ray.intersectObjects(units.map(u=>u.mesh),true);if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.unit)obj=obj.parent;if(obj){selected=obj.userData.unit.id;notice(obj.userData.unit.type+' ausgewählt')}}else if(selected){let h=ray.intersectObject(terrain);if(h.length){let u=units.find(v=>v.id===selected);if(!u||commandBusy(u.id)){notice('Einheit ist im Einsatz');pointers.delete(e.pointerId);start=null;prevDist=0;return}let x=toLogical(h[0].point.x),z=toLogical(h[0].point.z);if(groundY(x,z)<-.8){notice('Wähle ein Ziel an Land')}else{u.tx=x;u.tz=z;save();notice('Einheit bewegt sich zum Ziel')}}}else{pickTerritory()}
+hud()}pointers.delete(e.pointerId);if(!pointers.size){start=null;prevDist=0}});
+canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);start=null});canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(28,Math.min(780,dist*(e.deltaY>0?1.08:.92)))},{passive:false});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 function civilCounts(population,housing,night,sparse){let p=Math.max(0,Number(population)||0),h=Math.max(0,Math.min(4,Number(housing)||0));let cars=Math.min(12,Math.max(2,Math.floor(p/3000)+h));let walkers=Math.min(15,Math.max(2,Math.floor(p/2000)+h*2));if(night){cars=Math.ceil(cars*.5);walkers=Math.ceil(walkers*.3)}if(sparse){cars=Math.ceil(cars*.5);walkers=Math.ceil(walkers*.5)}return {cars,walkers}}
 function civilVisible(mode,d){return mode!==2&&d<(mode===1?155:85)}
@@ -1407,16 +1908,16 @@ function updateCityLighting(){if(lastGlow===skyIndex)return;lastGlow=skyIndex;le
 function animateCivilLife(now){updateCityLighting();let visible=civilVisible(civilMode,dist);civilRoot.visible=visible;streetRoot.visible=civilMode!==2&&dist<155;if(!visible)return;let n=civilCounts(government.population,government.housing,skyIndex===2,graphicsMode===1);for(let i=0;i<civilCars.length;i++){let g=civilCars[i],road=civilRoads[i%civilRoads.length];g.visible=i<n.cars&&!commandState.conflicts[road.nation]?.active;if(!g.visible)continue;let t=civilTrip(now,i,.000055),p=civilRoadPoint(road.points,t.t,t.reverse?-.66:.66);g.position.set(p.x,groundY(p.x,p.z)+.2,p.z);g.rotation.y=p.yaw+(t.reverse?Math.PI:0)}for(let i=0;i<civilWalkers.length;i++){let {g,legs}=civilWalkers[i],road=civilRoads[i%civilRoads.length];g.visible=i<n.walkers&&!commandState.conflicts[road.nation]?.active;if(!g.visible)continue;let t=civilTrip(now,i,.000021),p=civilRoadPoint(road.points,t.t,i%2?1.72:-1.72);g.position.set(p.x,groundY(p.x,p.z)+.12,p.z);g.rotation.y=p.yaw+(t.reverse?Math.PI:0);legs.forEach((l,j)=>l.rotation.x=Math.sin(now*.009+i+j*Math.PI)*.48)}}
 $('civilLife').onclick=()=>{civilMode=(civilMode+1)%3;$('civilLife').textContent='Stadtleben: '+['Auto','An','Aus'][civilMode]};
 let last=performance.now();function animate(now){
- if(!worldVisible||document.hidden){raf=0;return}
+ if(!worldVisible||document.hidden||$('atlas').open){raf=0;return}
  try{
 let dt=Math.min(.06,(now-last)/1000);last=now;for(let u of units){if(commandBusy(u.id)){u.tx=u.x;u.tz=u.z}if(u.turret)u.turret.rotation.y=.36*Math.sin(now*.0006+u.id);let dx=u.tx-u.x,dz=u.tz-u.z,d=Math.hypot(dx,dz);if(d>.12){let step=Math.min(d,dt*(u.type==='Panzer'?6:4));u.x+=dx/d*step;u.z+=dz/d*step;u.mesh.rotation.y=Math.atan2(-dx,-dz);u.mesh.position.set(u.x,groundY(u.x,u.z),u.z);u.legs.forEach((l,i)=>l.rotation.x=Math.sin(now*.012+i*Math.PI)*.55);u.arms.forEach((l,i)=>l.rotation.x=Math.sin(now*.012+i*Math.PI+Math.PI)*.25);u.wheels.forEach(w=>w.rotateY(step/.55))}else{u.tx=u.x;u.tz=u.z;u.legs.forEach(l=>l.rotation.x=0);u.arms.forEach(l=>l.rotation.x=0)} }if(selected){let u=units.find(v=>v.id===selected);if(u){ring.position.x=u.x;ring.position.y=groundY(u.x,u.z)+.2;ring.position.z=u.z}}camera.position.set(toWorld(target.x+Math.sin(yaw)*Math.cos(pitch)*dist),toWorld(target.y+Math.sin(pitch)*dist),toWorld(target.z+Math.cos(yaw)*Math.cos(pitch)*dist));camera.lookAt(toWorld(target.x),toWorld(target.y),toWorld(target.z));animateWeather(dt);animateShips(now);animateTransport(now);animateDefence(now);animateTerritories(now);animateOperations(now);updateMapLabels();updateArchitecture();animateResources(now);animateIndustry(now);animateFreight(now);animateCivilLife(now);waterTexture.offset.set(now*.000008,now*.000004);renderer.render(scene,camera);raf=requestAnimationFrame(animate)
  }catch(err){stopWorld(err)}
 }
 let raf=0;
-function resume(){if(!raf&&worldVisible&&!document.hidden){last=performance.now();raf=requestAnimationFrame(animate)}}
+function resume(){lastProjection='';if(!raf&&worldVisible&&!document.hidden){last=performance.now();raf=requestAnimationFrame(animate)}}
 document.addEventListener('visibilitychange',resume);
 canvas.addEventListener('webglcontextlost',()=>stopWorld(new Error('WebGL')));
-return {resume,refreshCity,refreshDefence,syncSiteModels,rebuildFreight,unitModel,addBuilding(b){b.obj=building(b.x,b.z,b.type,b.name);makeLabel(b.name,b.x,b.z)},ring};
+return {resume,setResourceLayer,refreshCity,refreshDefence,syncSiteModels,rebuildFreight,unitModel,addBuilding(b){b.obj=building(b.x,b.z,b.type,b.name);makeLabel(b.name,b.x,b.z)},ring};
 
 
 }
