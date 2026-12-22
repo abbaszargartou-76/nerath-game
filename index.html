@@ -306,6 +306,34 @@ a{color:var(--sea)}
  .chartBar{padding-block:7px}
  #chartKey{padding-block:9px}
 }
+#atlas.cityOpen .chartSide>.chartBar,#atlas.cityOpen #chart,#atlas.cityOpen #chartKey{display:none}
+#cityPanel{display:flex;flex-direction:column;flex:1;min-height:0}
+#cityCanvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#cityFrame{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:260px;background:#20383b}
+#cityFrame::after{content:'';position:absolute;inset:auto 0 0;height:27%;background:linear-gradient(transparent,#09191ed6);pointer-events:none}
+#cityCaption{position:absolute;left:clamp(14px,3vw,32px);bottom:clamp(13px,2.4vw,25px);z-index:1;color:#fffaef;text-shadow:0 1px 5px #030909}
+#cityCaption h3{font-size:clamp(26px,3.2vw,42px);line-height:1.13}
+#cityCaption .eyebrow{color:#ffe8b9}
+#cityControls,#citySwitch,#cityZoom{display:flex;align-items:center;gap:5px}
+#cityNav{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 13px;border-bottom:1px solid var(--line)}
+#cityControls{border-top:1px solid var(--line);padding:8px 12px;justify-content:space-between;flex-wrap:wrap}
+#cityPanel button{font-size:13px;min-height:37px;min-width:37px;padding:6px 11px}
+#cityPanel button[data-orbit],#citySwitch button,#cityZoom button{font-size:18px;line-height:1}
+#cityLight[aria-pressed=true]{color:var(--brass);border-color:#bb9a61}
+#cityStep{color:var(--mist);font-size:13px;padding:0 6px;font-variant-numeric:tabular-nums}
+#cityOnly[aria-pressed=true]{background:#354344;border-color:var(--brass);color:var(--brass)}
+#cityStatus{font-size:13px;color:var(--mist)}
+#cityStatus:empty{display:none}
+#countryButtons{grid-template-columns:repeat(2,minmax(0,1fr))}
+#countryButtons .wide{grid-column:auto}
+@media(max-width:840px){
+ #cityFrame{flex:none;aspect-ratio:1.35;width:100%;max-height:57dvh;min-height:225px}
+ #cityNav,#cityControls{padding:6px 9px}
+ #cityPanel button{min-height:36px;padding:6px 9px}
+ #cityCaption .eyebrow{font-size:10px}
+ #cityStatus{font-size:12px}
+}
+@media(max-height:530px) and (orientation:landscape){#cityFrame{max-height:none;aspect-ratio:1.65}}
 </style></head>
 <body>
 <dialog id="atlas" aria-labelledby="atlasTitle">
@@ -321,6 +349,22 @@ a{color:var(--sea)}
    </div>
    <div id="chart"></div>
    <div id="chartKey"></div>
+   <section id="cityPanel" hidden aria-label="Stadtansicht">
+    <div id="cityNav">
+     <button data-city-back>‹ Weltkarte</button>
+     <div id="citySwitch"><button data-city-step="-1" aria-label="Vorherige Stadt">‹</button><span id="cityStep"></span><button data-city-step="1" aria-label="Nächste Stadt">›</button></div>
+    </div>
+    <div id="cityFrame">
+     <canvas id="cityCanvas" role="img"></canvas>
+     <div id="cityCaption" aria-live="polite"><div class="eyebrow" id="cityArea"></div><h3 id="cityName"></h3></div>
+    </div>
+    <div id="cityControls">
+     <div class="flex"><button data-orbit="-1" aria-label="Nach links drehen">↶</button><button data-orbit="1" aria-label="Nach rechts drehen">↷</button></div>
+     <span id="cityStatus" role="status"></span>
+     <button id="cityLight" data-city-light aria-pressed="false">Nachtansicht</button>
+     <div id="cityZoom"><button data-city-zoom="-1" aria-label="Verkleinern">−</button><button data-city-zoom="1" aria-label="Vergrössern">+</button></div>
+    </div>
+   </section>
   </div>
   <section id="countrySheet" aria-label="Länderinformationen">
    <div id="countryData" aria-live="polite"></div>
@@ -543,6 +587,513 @@ function nationAt(x,z,island=0){
  return islands[island].members.reduce((a,b)=>d(a)<d(b)?a:b)
 }
 function countryByName(name){return countries.find(n=>n.name===name)}
+// City plans are derived entirely from the game state. No decorative object is
+// saved as a building, spends resources, or reserves land for future construction.
+const cityStyles=[
+ // quarter, roof, stone, focal building, street bearing, density
+ ['Residenzviertel',0x50646b,0xead8aa,'citadel',0, .89],
+ ['Kaufmannsviertel',0x426477,0xd5d9c9,'exchange',.22,.95],
+ ['Kornspeicher',0xa35334,0xe7c695,'silo',-.16,.71],
+ ['Sonnenhöfe',0x985437,0xe9c798,'solar',.14,.79],
+ ['Bergwerksstadt',0x445263,0xb6b2ab,'mine',-.21,.76],
+ ['Seefahrerviertel',0x366677,0xebe4ce,'beacon',.18,.9],
+ ['Forschungsstadt',0x467686,0xd8e3df,'observatory',-.12,.84],
+ ['Gartenstadt',0x9c5236,0xecd9a5,'silo',.3,.68],
+ ['Handelshöfe',0x4f7786,0xefd6a6,'exchange',-.3,.92],
+ ['Werkviertel',0x644842,0xc69372,'works',.1,.85],
+ ['Steinterrassen',0x655446,0xd4ba95,'mine',.14,.75],
+ ['Sonnenterrassen',0x4f7772,0xf2ce91,'solar',-.2,.8]
+];
+function cityStyle(n){return cityStyles[countries.indexOf(n)]}
+function cityPopulation(n){return n===homeland?government.population:foreignState.countries[n.name].population}
+function cityLevel(n){
+ const pop=cityPopulation(n);
+ return Math.min(4,Math.max(0,Math.floor((pop-12000)/3500)+(n===homeland?government.housing:Math.floor((foreignState.countries[n.name].industry-45)/24))))
+}
+// Sample the same two triangles per cell used by the Three.js island mesh.
+function landSurface(i){
+ const s=islands[i],dx=s.w/s.nx,dz=s.h/s.nz,x0=s.x-s.w/2,z0=s.z-s.h/2,cache=new Float64Array((s.nx+1)*(s.nz+1)).fill(NaN);
+ function grid(a,b){const k=a+b*(s.nx+1);if(Number.isNaN(cache[k]))cache[k]=s.altitude(x0+a*dx,z0+b*dz);return cache[k]}
+ return (x,z)=>{
+  const u=(x-x0)/dx,v=(z-z0)/dz,a=Math.floor(u),b=Math.floor(v),f=u-a,g=v-b;
+  if(a<0||b<0||a>=s.nx||b>=s.nz)return seaLevel-5;
+  const e=grid(a+1,b),w=grid(a,b+1);
+  return f+g<=1?grid(a,b)*(1-f-g)+e*f+w*g:grid(a+1,b+1)*(f+g-1)+e*(1-g)+w*(1-f)
+ }
+}
+const cityGround=islands.map((s,i)=>landSurface(i));
+function cityExclusions(){
+ const zones=[],paths=[];
+ function area(x,z,w,d=w){zones.push({x,z,w,d})}
+ function line(width,fn){
+  for(let k=0;k<=64;k++){let [x,z]=fn(k/64);paths.push([x,z,width])}
+ }
+ for(let b of buildings){
+  if(b.type==='City'||b.type==='HQ')continue;
+  if(b.type==='Farm'){area(b.x,b.z+4.4,6.45,7.9)}
+  else area(b.x,b.z,5.3,5.7)
+ }
+ for(let r of resourceSites)area(r.x,r.z,3.65);
+ for(let r of [airportHome,...airRoutes])area(r.x,r.z+2.2,11.5,4.8);
+ for(let r of seaRoutes)for(let [x,z] of [r.from,r.to])area(x,z,7.2,3.6);
+ for(let i=0;i<4;i++){
+  let x=i%2*8,z=Math.floor(i/2)*9;
+  if(government.schools>i)area(-24+x,8+z,2.4,1.8);
+  if(government.hospitals>i)area(19+x,4+z,2.4,2);
+  if(government.housing>i){area(-8+x,24+z,2,1.7);area(-5+x,28+z,1.5)}
+  if(government.parks>i)area(5+x,-24-z,3.4)
+ }
+ if(defence.airbase)area(33,-40,7,5);
+ if(defence.navalbase)area(55,18,5,4);
+ for(let r of railRoutes){
+  if(!railBuilt(r))continue;
+  line(1.1,t=>{const a=1-t;return [0,1].map(i=>a*a*r.from[i]+2*t*a*r.control[i]+t*t*r.to[i])});
+  for(let [x,z] of [r.from,r.to])area(x,z,3.6)
+ }
+ if(logisticsState.hub){
+  const h=logisticsState.hub;area(h.x,h.z,4,3.4);
+  for(let r of resourceSites)if(freightAvailable(r.id))line(.95,t=>[r.x+(h.x-r.x)*t,r.z+(h.z-r.z)*t])
+ }
+ for(const n of nations.slice(1))line(2.02,t=>[n.x*t+Math.sin(t*Math.PI)*4,n.z*t+Math.sin(t*Math.PI)*3]);
+ for(const b of buildings.slice(1,3))line(1.05,t=>[b.x*t,b.z*t]);
+ return (x,z,r,street=false)=>{
+  if(z<60&&Math.abs(x+18-Math.sin(z*.075)*6)<1.85+r)return true;
+  if(zones.some(b=>Math.abs(x-b.x)<b.w+r&&Math.abs(z-b.z)<b.d+r))return true;
+  return !street&&z<60&&x<90&&paths.some(([a,b,w])=>(x-a)**2+(z-b)**2<(w+r)**2)
+ }
+}
+function cityPlan(n,blocked=cityExclusions()){
+ const id=countries.indexOf(n),style=cityStyle(n),ground=cityGround[n.island],level=cityLevel(n);
+ const cos=Math.cos(style[4]),sin=Math.sin(style[4]),world=(u,v)=>[n.x+u*cos-v*sin,n.z+v*cos+u*sin];
+ const plots=[],streets=[],trees=[],farms=[],stones=[];
+ const localGround=(u,v)=>ground(...world(u,v));
+ function valid(x,z,r,street=false){
+  if(ground(x,z)<seaLevel+.55||blocked(x,z,r,street))return false;
+  for(let a of islands[n.island].members)if(a!==n&&Math.hypot(x-a.x,z-a.z)<Math.hypot(x-n.x,z-n.z)+2*r+.65)return false;
+  return true
+ }
+ function base(u,v,w,d){
+  const a=[localGround(u,v),...[-1,1].flatMap(i=>[-1,1].map(j=>localGround(u+i*w/2,v+j*d/2)))];
+  return [Math.min(...a),Math.max(...a)]
+ }
+ const a=3.2,edge=13.4+level*.58;
+ for(let i=-5;i<5;i++)for(let j=-5;j<5;j++){
+  const u=(i+.5)*a,v=(j+.5)*a,[x,z]=world(u,v),r=Math.hypot(u,v),seed=(i+6)*32+j+7+id*472;
+  if(r>edge+rnd(seed,2)*1.6||r<(n===homeland?6.4:4.15)||!valid(x,z,1.42))continue;
+  const w=1.63+rnd(seed,54)*.45,d=1.75+rnd(seed,41)*.36;
+  const [bottom,top]=base(u,v,w,d);
+  if(bottom<seaLevel+.38||top-bottom>1.25)continue;
+  if(rnd(seed,16)>style[5]+level*.024-(r>11?.15:0)){
+   trees.push({u,v,y:localGround(u,v),h:1.9+rnd(seed,19)*1.6,seed,park:true});continue
+  }
+  const floors=1+Math.floor(rnd(seed,1)*(r<9?3.3:2))+((style[3]==='exchange'||style[3]==='observatory')&&r<10?1:0);
+  plots.push({u,v,w,d,y:top+.06,bottom,seed,floors,front:j%2===0?-1:1});
+ }
+ for(const horizontal of [true,false])for(let k=-2;k<=2;k++){
+  const off=k*a*2;
+  const point=t=>horizontal?[t,off]:[off,t];
+  for(let i=-17;i<17;i++){
+   const from=i*.8,to=(i+1)*.8,[u,v]=point((from+to)/2),[x,z]=world(u,v);
+   if(Math.hypot(u,v)>edge+1||Math.hypot(u,v)<(n===homeland?3.9:2.4)||!valid(x,z,.47,true))continue;
+   if(!plots.some(p=>Math.abs(p.u-u)<5&&Math.abs(p.v-v)<5))continue;
+   streets.push({horizontal,off,from,to,avenue:k===0})
+  }
+ }
+ // Farmland follows the slope in small strips. Keep transport corridors clear.
+ if(['silo','solar','works','exchange'].includes(style[3])){
+  for(let k=0;k<24&&farms.length<(style[3]==='silo'?6:3);k++){
+   const t=k*2.4+id*.48,u=Math.sin(t)*21,v=Math.cos(t)*21;
+   if(farms.some(f=>Math.abs(f.u-u)<9&&Math.abs(f.v-v)<7))continue;
+   const [lo,hi]=base(u,v,8,6);
+   if(lo<-.3||hi-lo>3.4||![-4,0,4].every(a=>[-3,0,3].every(b=>valid(...world(u+a,v+b),1.2))))continue;
+   farms.push({u,v,seed:k+id*71})
+  }
+ }
+ // Groves hug low contours, with outcrops at higher elevations.
+ const occupied=new Set();
+ for(let k=0;k<34;k++){
+  const q=300+id*100+k,t=rnd(q,11)*Math.PI*2,r=19+rnd(q,42)*24;
+  for(let j=0;j<12;j++){
+   const seed=q*19+j,u=Math.cos(t)*r+(rnd(seed,32)-.5)*10,v=Math.sin(t)*r+(rnd(seed,61)-.5)*9;
+   if(Math.hypot(u,v)<16||farms.some(f=>Math.abs(f.u-u)<4.9&&Math.abs(f.v-v)<3.9))continue;
+   const [x,z]=world(u,v),y=ground(x,z),key=Math.floor(x/1.28)+','+Math.floor(z/1.28);
+   if(occupied.has(key)||!valid(x,z,.9)||y<-.28)continue;
+   occupied.add(key);
+   const h=1.35+rnd(seed,70)*2.35;
+   if(y>8||rnd(seed,101)<.065)stones.push({u,v,y,h,seed});
+   else if(n.island!==2||rnd(seed,88)>.34)trees.push({u,v,y,h,seed,park:false})
+  }
+ }
+ return {n,id,style,level,world,blocked,localGround,plots,streets,trees,farms,stones,base}
+}
+// Local coordinates keep the same street plan in the GPU world and the atlas.
+// Each material layer is a single triangle batch, including roofs and windows.
+function districtMesh(plan,atlas=false){
+ const {n,plots,style,id,localGround:land}=plan;
+ const groups={};
+ function layer(name){return groups[name]||=( {p:[],c:[]} )}
+ let batch=layer('blocks');
+ function tri(a,b,c,color){batch.p.push(...a,...b,...c);batch.c.push(color)}
+ function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
+ function block(x,y,z,w,h,d,col){
+  const l=x-w/2,r=x+w/2,b=z-d/2,f=z+d/2,t=y+h;
+  const A=[l,y,f],B=[r,y,f],C=[r,y,b],D=[l,y,b],E=[l,t,f],F=[r,t,f],G=[r,t,b],H=[l,t,b];
+  quad(A,B,F,E,col);quad(B,C,G,F,col);quad(C,D,H,G,col);quad(D,A,E,H,col);quad(E,F,G,H,col)
+ }
+ function cone(x,y,z,w,h,d,col,taper=0,sides=7,angle=0){
+  let prev,top;
+  for(let j=0;j<=sides;j++){
+   const a=angle-j*Math.PI*2/sides,dx=Math.cos(a)*w,dz=Math.sin(a)*d;
+   const b=[x+dx,y,z+dz],t=[x+dx*taper,y+h,z+dz*taper];
+   if(j){tri(prev,b,t,col);if(taper){tri(prev,t,top,col);tri([x,y+h,z],top,t,col)}}
+   prev=b;top=t
+  }
+ }
+ function gable(x,y,z,w,h,d,col){
+  const a=[x-w/2,y,z+d/2],b=[x+w/2,y,z+d/2],c=[x+w/2,y,z-d/2],e=[x-w/2,y,z-d/2],f=[x,y+h,z+d/2],g=[x,y+h,z-d/2];
+  quad(a,f,g,e,col);quad(b,c,g,f,col);tri(a,b,f,col);tri(c,e,g,col)
+ }
+ function groundPatch(x,z,w,d,col,lift=.1){
+  const pt=(u,v)=>[u,land(u,v)+lift,v],l=x-w/2,r=x+w/2,b=z-d/2,f=z+d/2;
+  quad(pt(l,f),pt(r,f),pt(r,b),pt(l,b),col)
+ }
+ const pale=0xe8d9b8,stone=0x908577,coal=0x38434a,copper=0xb4673f;
+ const [,roof,wall,kind]=style;
+ for(const p of plots){
+  const {u:x,v:z,w,d,y,bottom,seed:s,floors:m,front}=p,h=m*1.03+.22;
+  const paint=[wall,0xdbc7aa,0xc8b6a4,0xf1ddbe,0xb88665,wall][Math.floor(rnd(s,11)*6)];
+  const tiles=[roof,roof,0x5c6266,0x984f39,0x744236][Math.floor(rnd(s,27)*5)];
+  const flat=['solar','exchange','observatory','works'].includes(kind)&&rnd(s,12)<.68;
+  batch=layer('blocks');
+  block(x,bottom-.19,z,w+.13,y-bottom+.21,d+.13,stone);
+  block(x,y,z,w,h,d,paint);
+  if(flat){block(x,y+h,z,w+.15,.17,d+.15,tiles);block(x-.2,y+h+.17,z-.22,w*.64,.42,d*.56,paint)}
+  else gable(x,y+h-.02,z,w+.24,.63+rnd(s,6)*.37,d+.24,tiles);
+  batch=layer('trim');
+  if(!flat&&rnd(s,81)>.52){
+   const z1=z+.35;
+   block(x+w*.32,y+h+.05,z1,.63,.41,.52,paint);
+   block(x+w*.32,y+h+.46,z1,.71,.09,.57,tiles)
+  }
+  if(rnd(s,17)<.5){
+   const z1=z-front*(d*.5+.26);
+   block(x,land(x,z1),z1,w*.94,.36,.23,0x446033)
+  }
+  if(m>=2&&rnd(s,22)<.6){
+   const z1=z+front*(d*.5+.18);
+   block(x,y+1.08,z1,w*.91,.085,.38,pale);
+   block(x,y+1.42,z1+front*.18,w*.91,.065,.06,coal);
+   for(let k=-2;k<3;k++)block(x+k*w*.213,y+1.1,z1+front*.18,.035,.34,.035,coal)
+  }
+  block(x+w*.28,y+h+.08,z-.25,.28,flat?.53:1.02,.28,0x8b5e49);
+  block(x,y,z+front*(d*.5+.02),.42,.85,.07,0x4b3932);
+  block(x,y+.84,z+front*(d*.5+.12),.72,.09,.31,rnd(s,62)>.6?copper:roof);
+  for(let l=0;l<m;l++){
+   const yy=y+.32+1.03*l;
+   batch=layer('trim');
+   if(l>0)block(x,y+l*1.03,z,w+.075,.075,d+.08,pale);
+   for(let face of [-1,1])for(let i of [-1,1]){
+    const xx=x+i*w*.285,zz=z+face*(d/2+.018),k=face===1?9:31;
+    batch=layer(rnd(s+l*7+i,k)>.36?'windows':'trim');
+    quad([xx-.17,yy,zz],[xx+.17,yy,zz],[xx+.17,yy+.47,zz],[xx-.17,yy+.47,zz],0x3d5861);
+    const side=x+face*(w/2+.018),sz=z+i*d*.23;
+    quad([side,yy,sz-.16],[side,yy,sz+.16],[side,yy+.47,sz+.16],[side,yy+.47,sz-.16],0x47616a)
+   }
+  }
+ }
+ batch=layer('streets');
+ for(const s of plan.streets){
+  const mid=(s.from+s.to)/2,w=s.avenue?1.02:.72;
+  function strip(at,width,color,lift){
+   if(s.horizontal)groundPatch(mid,s.off+at,.804,width,color,lift);
+   else groundPatch(s.off+at,mid,width,.804,color,lift)
+  }
+  if(s.horizontal&&Math.abs(s.off)===6.4&&Math.abs(mid)<12&&Math.round(s.from/.8)%5===2){
+   const z=s.off+.49,y=land(mid,z);
+   if(n.island||!plan.blocked(...plan.world(mid,z),.12)){
+   batch=layer('trim');block(mid,y,z,.067,1.32,.067,coal);
+   batch=layer('windows');block(mid,y+1.32,z,.18,.25,.18,0xf6cb7e);
+   batch=layer('trim');cone(mid,y+1.57,z,.19,.18,.19,coal,0,4,.78);
+   batch=layer('streets')
+   }
+  }
+  strip(0,w,0x68645d,.106);
+  for(let side of [-1,1])strip(side*(w*.5+.07),.14,0xc5b694,.12)
+ }
+ for(let f of plan.farms){
+  const color=[0xb3994e,0x89913f,0xb7a95f,0x738044][f.seed%4];
+  for(let i=-4;i<4;i++)for(let j=0;j<10;j++){
+   const x=f.u+i+.5,z=f.v+j*.6-2.7;
+   groundPatch(x,z,1,.6,0x8b6b46,.078);
+   groundPatch(x,z,1,.48,color,.106)
+  }
+ }
+ batch=layer('groves');
+ for(let a of plan.trees){
+  const {u:x,v:z,y,h,seed:s}=a;
+  const pine=n.island!==2&&!a.park&&(y>4||rnd(s,16)>.54);
+  const green=pine?[0x234c40,0x335b47,0x275441]:n.island===2?[0x7a8340,0x626d39,0x8a924a]:[0x4b753f,0x65894a,0x527b3f];
+  block(x,y-.16,z,.15,h*.6,.15,0x604939);
+  const r=h*(pine?.24:.29);
+  if(pine){
+   cone(x,y+h*.19,z,r,h*.55,r,green[0],0,6,s);
+   cone(x,y+h*.45,z,r*.78,h*.55,r*.78,green[1],0,6,s+.2)
+  }else{
+   cone(x,y+h*.28,z,r*.57,h*.29,r*.57,green[1],1.75,7,s);
+   cone(x,y+h*.57,z,r,h*.32,r,green[s%3],.55,7,s)
+  }
+ }
+ for(let {u:x,v:z,y,h,seed:s} of plan.stones)cone(x,y-.37,z,h*.47,h*.42,h*.32,s%2?0x948f7c:0x777871,.45,5,s);
+ // The world retains Veyra's full headquarters. The atlas shows its miniature.
+ if(n!==homeland||atlas){
+  batch=layer('blocks');
+  const [lo,hi]=plan.base(0,0,4.8,4.8),y=hi+.15;
+  block(0,lo-.35,0,5.15,y-lo+.36,5.15,stone);
+  function tower(x,z,w,h,top=roof){
+   block(x,y,z,w,h,w,wall);block(x,y+h-.23,z,w+.18,.24,w+.18,pale);
+   cone(x,y+h,z,w*.86,w*1.26,w*.86,top,0,4,Math.PI/4)
+  }
+  function facade(x,z,w,h,d){
+   const rows=Math.floor(h/1.32);
+   for(let i=0;i<rows;i++)for(let sign of [-1,1]){
+    const yy=y+.64+i*1.32;
+    batch=layer('windows');
+    for(let k=-1;k<=1;k++){
+     const x1=x+k*w*.28,z1=z+sign*(d*.5+.02);
+     if(i||k!==0)block(x1,yy,z1,.4,.68,.06,0x39555f);
+     block(x+sign*(w*.5+.02),yy,z+k*d*.28,.06,.68,.4,0x416470)
+    }
+   }
+   batch=layer('blocks')
+  }
+  function arcade(x,z,w,h,d){
+   facade(x,z,w,h,d);block(x,y,z,w,h,d,wall);block(x,y+h,z,w+.35,.25,d+.35,pale);
+   for(let i=-2;i<=2;i++)block(x+i*.78,y,z+d/2+.1,.17,Math.min(h,2.15),.2,pale);
+   for(let i=-1;i<=1;i++)block(x+i*.8,y+.2,z+d/2,.38,1.7,.09,coal)
+  }
+  if(kind==='citadel'){
+   arcade(0,0,4.3,6.5,4.3);cone(0,y+6.6,0,3.6,3,3.6,roof,0,4,Math.PI/4);
+   for(let i of [-1,1])for(let j of [-1,1])tower(2.37*i,2.37*j,1.28,7.65);
+   block(0,y+9.1,0,.095,2.8,.095,coal);block(.65,y+11.05,0,1.25,.75,.08,0xf1be59)
+   for(let i of [-1,1])for(let j of [-1,1])for(let a=0;a<4;a++){
+    batch=layer('windows');
+    block(2.37*i,y+.8+1.65*a,j*3.02,.35,.83,.05,0x304951);
+    block(3.02*i,y+.8+1.65*a,j*2.37,.05,.83,.35,0x304951)
+   }
+  }else if(kind==='beacon'){
+   cone(0,y,0,1.65,4,1.65,wall,.8,12);
+   cone(0,y+4,0,1.32,1.4,1.32,copper,.93,12);
+   cone(0,y+5.4,0,1.23,2.3,1.23,wall,.8,12);
+   cone(0,y+7.7,0,1.58,.24,1.58,coal,1,12);
+   batch=layer('windows');cone(0,y+7.94,0,.9,1.3,.9,0xffda85,1,12);
+   batch=layer('blocks');cone(0,y+9.24,0,1.35,1.1,1.35,copper,0,12)
+  }else if(kind==='observatory'){
+   cone(0,y,0,2.27,3.9,2.27,wall,1,16);
+   cone(0,y+3.9,0,2.47,.32,2.47,coal,1,16);
+   for(let i=0;i<6;i++){const t=i*Math.PI/12,k=t+Math.PI/12,r=2.2*Math.cos(t);
+    cone(0,y+4.22+2.2*Math.sin(t),0,r,2.2*(Math.sin(k)-Math.sin(t)),r,roof,Math.cos(k)/Math.cos(t),16)}
+   block(0,y+5.85,.99,.56,.63,2.85,coal)
+  }else if(kind==='silo'){
+   for(let i of [-1,1]){cone(i*1.13,y,-.65,1.01,5.5,1.01,pale,1,12);cone(i*1.13,y+5.5,-.65,1.16,1.2,1.16,roof,0,12)}
+   facade(0,1.34,3.95,1.99,1.45);block(0,y,1.34,3.95,1.99,1.45,wall);gable(0,y+1.98,1.34,4.2,.95,1.76,roof)
+  }else if(kind==='works'||kind==='mine'){
+   facade(0,0,4.2,2.85,3.95);
+   for(let i of [-1,0,1]){block(i*1.4,y,0,1.4,2.85,3.95,wall);gable(i*1.4,y+2.83,0,1.52,.77,4.16,roof)}
+   for(let i of [-1,1]){cone(i*1.45,y,-1.6,.52,6.4+i,.52,0x955740,.62,9);cone(i*1.45,y+6+i,-1.6,.39,.32,.39,pale,1,9)}
+   if(kind==='mine'){tower(0,1.5,1.4,6.5);block(0,y+5.85,1.5,3,.38,1.76,coal)}
+  }else if(kind==='solar'){
+   tower(0,-1,1.95,6.5,0xbf9350);
+   for(let i=-2;i<=2;i++)for(let j=0;j<2;j++){block(i*.88,y,1+j,.13,.75,.13,coal);block(i*.88,y+.75,1+j,.8,.12,.86,0x2d586f)}
+  }else{
+   arcade(0,0,4.25,3.8,3.7);gable(0,y+4,0,4.62,1.35,4,roof);tower(0,-.6,1.72,7.8)
+  }
+ }
+ if(atlas&&n.island===0){
+  // Existing building positions, transformed from world to district space.
+  const cs=Math.cos(style[4]),sn=Math.sin(style[4]);
+  function site(x,z,w,d,h,col,cap){
+   let a=x-n.x,b=z-n.z,u=a*cs+b*sn,v=b*cs-a*sn;
+   if(Math.hypot(u,v)>27||nationAt(x,z)!==n)return;
+   let [lo,hi]=plan.base(u,v,w,d);
+   batch=layer('blocks');block(u,lo-.15,v,w,hi-lo+h+.15,d,col);
+   if(cap)gable(u,hi+h,v,w+.28,1.1,d+.3,cap);else block(u,hi+h,v,w+.1,.22,d+.1,roof);
+   for(let j=-1;j<=1;j++){batch=layer('windows');block(u+j*w*.27,hi+h*.48,v+d*.5,.48,.62,.08,0x365f68)}
+   return [u,hi,v]
+  }
+  for(let b of buildings.slice(1)){
+   if(b.type==='Factory'){
+    const a=site(b.x,b.z,5.2,4.2,3.5,0xad6b4c,coal);if(!a)continue;
+    batch=layer('blocks');for(let i of [-1,1])cone(a[0]+1.35*i,a[1],a[2]-1,.53,7+i,.53,0x874f38,.68,9)
+   }else if(b.type==='Farm')site(b.x,b.z,4.5,3.4,2.05,0xba8e60,0x923d2b)
+  }
+  if(n===homeland){
+   batch=layer('streets');
+   for(let j=0;j<11;j++)for(let i=0;i<8;i++){
+    const u=-17.5+j,v=14.2+i;if(Math.abs(u+18-Math.sin(v*.075)*6)<1.65)continue;
+    groundPatch(u,v,.94,1,0x93703c,.1);groundPatch(u,v,.69,1,0xbcab58,.13)
+   }
+  }
+  for(let j=0;j<4;j++){
+   let x=j%2*8,z=Math.floor(j/2)*9;
+   if(government.housing>j)site(-8+x,24+z,3.3,2.6,4.2,pale);
+   if(government.hospitals>j)site(19+x,4+z,3.65,3.15,3.1,0xf1eeea);
+   if(government.schools>j)site(-24+x,8+z,3.75,2.5,2.6,0xcc8d62)
+  }
+ }
+ return groups
+}
+// A software-rendered architectural view also works when WebGL is unavailable.
+// Build terrain from the same heights as the world. Project the triangle batches
+// with a depth buffer, a sun shadow map and per-pixel atmospheric perspective.
+function cityTerrain(plan){
+ const p=[],c=[],elevation=[],{world,localGround:land,n}=plan;
+ function rgb(a,b,t){
+  let v=0;
+  for(let k of [16,8,0])v|=Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k;
+  return v
+ }
+ const base=n.island===2?0x90965d:n.island===1?0x668362:0x74934f;
+ function vertex(x,z){
+  const [gx,gz]=world(x,z),h=land(x,z),y=Math.max(seaLevel,h);
+  let color=rgb(base,n.island===2?0xc4ac70:0x92a560,.39+.16*Math.sin(gx*.36)+.2*Math.cos(gz*.4));
+  if(h>4)color=rgb(color,0x79796c,Math.min(1,(h-4)/4));
+  if(h>8)color=rgb(color,0xe3e8d9,Math.min(1,(h-8)/4));
+  return [x,y,z,color,h]
+ }
+ const limit=48,step=1;
+ let row=[];
+ for(let z=-limit;z<=limit;z+=step){
+  let next=[];
+  for(let x=-limit;x<=limit;x+=step){
+   const a=vertex(x,z),j=next.length;next.push(a);
+   if(j&&row.length){
+    const b=next[j-1],d=row[j],e=row[j-1];
+    p.push(...b.slice(0,3),...a.slice(0,3),...d.slice(0,3),...e.slice(0,3),...b.slice(0,3),...d.slice(0,3));
+    elevation.push(b[4],a[4],d[4],e[4],b[4],d[4]);
+    c.push(rgb(b[3],d[3],.5),rgb(b[3],d[3],.5))
+   }
+  }
+  row=next
+ }
+ // Curved main roads radiate from Veyra. Their surface follows the terrain.
+ if(!n.island){
+  const cs=Math.cos(plan.style[4]),sn=Math.sin(plan.style[4]);
+  for(const end of [...nations.slice(1),...buildings.slice(1,3)]){
+   let prev;
+   for(let k=0;k<=96;k++){
+    const t=k/96,bend=end.type?0:Math.sin(t*Math.PI),a=end.x*t+4*bend-n.x,b=end.z*t+3*bend-n.z;
+    const u=a*cs+b*sn,v=b*cs-a*sn;
+    const curve=end.type?0:Math.PI*Math.cos(t*Math.PI),angle=Math.atan2(end.z+3*curve,end.x+4*curve)-plan.style[4];
+    const edge=(r)=>{let x=u-Math.sin(angle)*r,z=v+Math.cos(angle)*r;return [x,land(x,z)+.19,z]};
+    const w=end.type?.75:1.38,line=[edge(-w-.27),edge(-w),edge(w),edge(w+.27)];
+    if(prev)for(let i=0;i<3;i++){
+     p.push(...prev[i],...line[i],...line[i+1],...prev[i],...line[i+1],...prev[i+1]);
+     const col=i===1?0x525856:0xbaac8f;c.push(col,col)
+    }
+    prev=line
+   }
+  }
+ }
+ return {p,c,elevation}
+}
+function cityImage(plan,groups,width,height,angle,night,zoom){
+ const pixels=new Uint8ClampedArray(width*height*4),depth=new Float32Array(width*height).fill(-1e5);
+ const sunSize=768,shadow=new Float32Array(sunSize*sunSize).fill(-1e5);
+ const cs=Math.cos(angle),sn=Math.sin(angle),slope=.63,cp=Math.cos(slope),sp=Math.sin(slope);
+ const scale=Math.max(Math.min(width/35,height/26)*zoom,Math.hypot(width,height/.56)/81),mid=plan.localGround(0,0)+1.65;
+ const sunScale=sunSize/80,lx=night?.58:1.16,lz=night?-.5:-.48;
+ const vx=[],vy=[],vz=[],cx=[],cz=[];
+ function raster(b,key,light){
+  const w=light?sunSize:width,h=light?sunSize:height,buf=light?shadow:depth;
+  const cos=Math.cos(plan.style[4]),sin=Math.sin(plan.style[4]),west=plan.n.island===0;
+  const p=b.p,terrain=key==='land',glass=key==='windows';
+  for(let k=0,i=0;k<p.length;k+=9,i++){
+   for(let j=0;j<3;j++){
+    const m=k+j*3,x=p[m],y=p[m+1],z=p[m+2],forward=x*sn+z*cs;
+    cx[j]=(x+lx*y)*sunScale+sunSize*.5;cz[j]=(z+lz*y)*sunScale+sunSize*.5;
+    vx[j]=light?cx[j]:width*.5+(x*cs-z*sn)*scale;
+    vy[j]=light?cz[j]:height*.5+(forward*sp-(y-mid)*cp)*scale;
+    vz[j]=light?y:forward*cp+y*sp
+   }
+   const x0=Math.max(0,Math.ceil(Math.min(vx[0],vx[1],vx[2]))),x1=Math.min(w-1,Math.floor(Math.max(vx[0],vx[1],vx[2])));
+   const y0=Math.max(0,Math.ceil(Math.min(vy[0],vy[1],vy[2]))),y1=Math.min(h-1,Math.floor(Math.max(vy[0],vy[1],vy[2])));
+   if(x1<x0||y1<y0)continue;
+   const ax=vx[1]-vx[0],ay=vy[1]-vy[0],bx=vx[2]-vx[0],by=vy[2]-vy[0],det=ax*by-ay*bx;
+   if(Math.abs(det)<.000001)continue;
+   const ua=by/det,ub=-bx/det,va=-ay/det,vb=ax/det;
+   let r,g,blue,bias=.18;
+   const groundFace=terrain&&i*3<b.elevation.length;
+   const coast=groundFace&&Math.min(b.elevation[i*3],b.elevation[i*3+1],b.elevation[i*3+2])<.1;
+   if(!light){
+    const x=p[k+3]-p[k],y=p[k+4]-p[k+1],z=p[k+5]-p[k+2],a=p[k+6]-p[k],d=p[k+7]-p[k+1],e=p[k+8]-p[k+2];
+    let nx=y*e-z*d,ny=z*a-x*e,nz=x*d-y*a;
+    const norm=Math.hypot(nx,ny,nz)||1;
+    if(nx*sn*cp+ny*sp+nz*cs*cp<0){nx=-nx;ny=-ny;nz=-nz}
+    const sun=Math.max(0,(-lx*nx+ny-lz*nz)/norm/Math.hypot(1,lx,lz));
+    if(Math.abs(ny)<norm*.5)bias=.55;
+    const strength=.61+.11*ny/norm+.63*sun;
+    const color=b.c[i];
+    r=(color>>16)*strength*(night?.3:1.08);
+    g=((color>>8)&255)*strength*(night?.39:1.015);
+    blue=(color&255)*strength*(night?.61:.91);
+    if(night&&glass){r=255;g=184+(i%5)*9;blue=92}
+   }
+   for(let y=y0;y<=y1;y++){
+    let u=(x0-vx[0])*ua+(y-vy[0])*ub,v=(x0-vx[0])*va+(y-vy[0])*vb;
+    for(let x=x0,idx=y*w+x0;x<=x1;x++,idx++,u+=ua,v+=va){
+     if(u<-.0001||v<-.0001||u+v>1.0001)continue;
+     const q=1-u-v,zz=vz[0]*q+vz[1]*u+vz[2]*v;
+     if(zz<buf[idx])continue;
+     buf[idx]=zz;
+     if(light)continue;
+     let shade=1;
+     if(!glass){
+      const sx=Math.floor(cx[0]*q+cx[1]*u+cx[2]*v),sy=Math.floor(cz[0]*q+cz[1]*u+cz[2]*v);
+      const high=p[k+1]*q+p[k+4]*u+p[k+7]*v+bias,s=sy*sunSize+sx;
+      if(sx>0&&sx<sunSize-1&&sy>0&&sy<sunSize-1)shade-=.095*((shadow[s]>high)+(shadow[s+1]>high)+(shadow[s+sunSize]>high)+(shadow[s+sunSize+1]>high))
+     }
+     const grain=(((x*1733^y*3407^x*y*77)&255)/255-.5)*(terrain?12:4);
+     let cr=r,cg=g,cb=blue;
+     if(groundFace&&(coast||west)){
+      const dx=p[k]*q+p[k+3]*u+p[k+6]*v,dz=p[k+2]*q+p[k+5]*u+p[k+8]*v;
+      const gx=plan.n.x+dx*cos-dz*sin,gz=plan.n.z+dx*sin+dz*cos;
+      const alt=b.elevation[3*i]*q+b.elevation[3*i+1]*u+b.elevation[3*i+2]*v;
+      const river=west?Math.abs(gx+18-Math.sin(gz*.075)*6):100;
+      if(alt<seaLevel){
+       const deep=Math.min(1,(seaLevel-alt)*.29),wave=Math.sin(gx*2.4+gz*7.5+Math.sin(gx*1.7))*4;
+       const foam=alt>seaLevel-.09+.04*Math.sin(gz*7+gx*4)?82:0;
+       cr=81-55*deep+wave+foam;cg=184-86*deep+wave+foam;cb=176-49*deep+wave+foam;
+      }else if(river<1.22){
+       const wave=Math.sin(gz*6+gx*1.2)*4;cr=56+wave;cg=135+wave;cb=149+wave
+      }else if(river<1.65||alt<-.28){
+       const t=river<1.65?.3:Math.min(1,Math.max(0,(alt+.95)*1.55));cr=217*(1-t)+cr*t;cg=191*(1-t)+cg*t;cb=142*(1-t)+cb*t
+      }
+      if(night&&(alt<seaLevel||river<1.65||alt<-.28)){cr*=.32;cg*=.42;cb*=.59}
+     }
+     const at=idx*4;pixels[at]=cr*shade+grain;pixels[at+1]=cg*shade+grain;pixels[at+2]=cb*(.82*shade+.18)+grain;pixels[at+3]=255
+    }
+   }
+  }
+ }
+ for(let key of ['blocks','groves','trim'])if(groups[key])raster(groups[key],key,true);
+ for(let [key,b] of Object.entries(groups))raster(b,key,false);
+ // Depth based contact shading gives foundations, paths and foliage a common scale.
+ const hop=Math.max(1,Math.round(scale*.18)),tint=night?[25,44,74]:[190,211,204];
+ for(let y=0,k=0;y<height;y++)for(let x=0;x<width;x++,k++){
+  const z=depth[k],a=k*4,dist=(x/width-.5)**2+(y/height-.5)**2;
+  const fog=Math.min(.6,Math.max(0,(mid-z-5)*.013));
+  let occlusion=0;
+  if(z>-1e4&&x>hop&&y>hop&&x<width-hop&&y<height-hop){
+   for(let offset of [-hop,hop,-hop*width,hop*width]){
+    const d=depth[k+offset]-z;if(d>.34&&d<4)occlusion+=.058
+   }
+  }
+  const exposure=(1-dist*.35-occlusion)*(1-fog);
+  for(let i=0;i<3;i++)pixels[a+i]=pixels[a+i]*exposure+tint[i]*fog;
+  pixels[a+3]=255
+ }
+ return pixels
+}
 function statusOf(n){
  if(n===homeland)return {key:'own',label:'Dein Land',color:homeland.color};
  const a=foreignState.agreements[n.name];
@@ -1438,6 +1989,57 @@ async function visit(x,z,d,resources=false){
 
 // Political atlas. It is deliberately independent of WebGL and turn processing.
 let atlasNation=homeland,atlasScope=-1,diplomatic=false,atlasPrepared=false;
+let cityOpen=false,cityNight=false,cityRotation=0,cityZoomIndex=1,cityFrameId=0,cityCache=null;
+const cityZooms=[.79,1,1.24,1.52];
+function drawCity(){
+ if(!cityOpen||!$('atlas').open)return;
+ const frame=$('cityFrame'),cv=$('cityCanvas'),n=atlasNation;
+ const w=frame.clientWidth,h=frame.clientHeight;
+ if(w<1||h<1)return;
+ const ratio=Math.min(2,Math.sqrt(1120000/(w*h)));
+ const width=Math.round(w*ratio),height=Math.round(h*ratio);
+ const key=[n.name,cityRotation,cityNight,cityZoomIndex,width,height].join('|');
+ if(key===cityCache?.key)return;
+ if(cityCache?.n!==n){
+  const plan=cityPlan(n);
+  cityCache={n,plan,groups:{land:cityTerrain(plan),...districtMesh(plan,true)}}
+ }
+ const {plan,groups}=cityCache;
+ const pixels=cityImage(plan,groups,width,height,.52+cityRotation*Math.PI/4,cityNight,cityZooms[cityZoomIndex]);
+ cv.width=width;cv.height=height;
+ cv.getContext('2d',{alpha:false}).putImageData(new ImageData(pixels,width,height),0,0);
+ cv.setAttribute('aria-label',n.name+' · '+plan.style[0]+' · '+(cityNight?'Nacht':'Tag'));
+ $('cityName').textContent=n.name;
+ $('cityArea').textContent=plan.style[0]+' · '+number(cityPopulation(n))+' Einwohner';
+ $('cityStep').textContent=(plan.id+1)+' / '+countries.length;
+ cityCache.key=key
+}
+function queueCity(){
+ if(!cityOpen)return;
+ cancelAnimationFrame(cityFrameId);
+ $('cityLight').setAttribute('aria-pressed',String(cityNight));
+ $('cityLight').textContent=cityNight?'Tagansicht':'Nachtansicht';
+ $('cityZoom').querySelector('[data-city-zoom="-1"]').disabled=cityZoomIndex===0;
+ $('cityZoom').querySelector('[data-city-zoom="1"]').disabled=cityZoomIndex===cityZooms.length-1;
+ cityFrameId=requestAnimationFrame(()=>{
+  try{drawCity()}catch(err){
+   console.warn('Stadtansicht',err);$('cityStatus').textContent='Ansicht nicht verfügbar';
+   $('cityCanvas').width=1;$('cityName').textContent='';$('cityArea').textContent=''
+  }
+ })
+}
+function setCityMode(on){
+ cityOpen=on;$('atlas').classList.toggle('cityOpen',on);$('cityPanel').hidden=!on;
+ $('atlasTitle').textContent=on?'Stadtansicht':'Weltkarte';
+ if(!on){cancelAnimationFrame(cityFrameId);cityCache=null;$('cityCanvas').width=1}
+ $('cityStatus').textContent=''
+}
+function toggleCity(on){
+ setCityMode(on);chooseCountry(atlasNation);$('atlas').scrollTop=0;
+ if(on)$('cityNav').querySelector('button').focus({preventScroll:true});
+ else $('cityOnly').focus({preventScroll:true})
+}
+new ResizeObserver(()=>queueCity()).observe($('cityFrame'));
 function prepareAtlas(){
  if(atlasPrepared)return;
  for(let s of islands){
@@ -1503,6 +2105,8 @@ function compass(){
  <g text-anchor="middle" stroke="none" font-family="Georgia" font-size="7.5"><text y="-30">N</text><text x="32" y="2.5">O</text><text y="36">S</text><text x="-32" y="2.5">W</text></g></g>`
 }
 function atlasMap(){
+ if(cityOpen){queueCity();return}
+ prepareAtlas();
  const s=islands[atlasScope],zoom=!!s;
  let box='0 0 350 292';
  if(zoom)box=[s.chart[0]-92,s.chart[1]-77,184,154].join(' ');
@@ -1556,7 +2160,7 @@ function countrySheet(){
   ${home&&campaign?`<div class="countryLine"><div class="eyebrow">Heimatfront</div><p class="note">${outpost(21)}<br>${outpost(25)}</p></div>`:''}
   ${home&&!campaign?stat('Bodeneinheiten',units.length):''}
   ${!home?`<div class="countryLine">${stat('Einwohner',number(foreignState.countries[k].population))}${stat('Verträge',links.join(' · ')||'Keine')}${free?stat('Regierungsziel',governmentProfiles[k].goal):''}</div>`:''}${holdings(n)}`;
- $('countryButtons').innerHTML=`<button class="primary wide" data-chart-action="show">In 3D ansehen</button>${home?'<button data-chart-action="government">Verwaltung</button><button data-chart-action="council">Staatsrat</button>':'<button data-chart-action="diplomacy">Diplomatie</button><button data-chart-action="operations">Einsatzleitung</button>'}`;
+ $('countryButtons').innerHTML=`<button id="cityOnly" class="primary" data-city-toggle aria-pressed="${cityOpen}">${cityOpen?'Zur Weltkarte':'Stadtansicht'}</button><button data-chart-action="show">In 3D ansehen</button>${home?'<button data-chart-action="government">Verwaltung</button><button data-chart-action="council">Staatsrat</button>':'<button data-chart-action="diplomacy">Diplomatie</button><button data-chart-action="operations">Einsatzleitung</button>'}`;
  $('countryPicker').innerHTML='<div class="eyebrow">Land auswählen</div>'+countries.map(c=>`<button data-land="${c.name}" aria-pressed="${c===n}">${nationDot(c)}${countryText(c)}</button>`).join('')
 }
 function chooseCountry(n,focus=false){
@@ -1565,10 +2169,10 @@ function chooseCountry(n,focus=false){
  atlasMap();countrySheet();
  if(focus)$('chart').querySelector('.mapLabel[aria-pressed="true"]')?.focus({preventScroll:true})
 }
-function openAtlas(n=atlasNation,regional=false){
+function openAtlas(n=atlasNation,regional=false,city=false){
  if(typeof n==='string')n=countryByName(n);
  if(!n)n=homeland;
- closePanel();hideModal();$('tip').hidden=true;prepareAtlas();
+ closePanel();hideModal();$('tip').hidden=true;setCityMode(city);
  diplomatic=false;atlasScope=regional?n.island:-1;
  $('atlasRound').textContent='Nerath · Runde '+turn;
  $('atlas').showModal();$('atlas').scrollTop=0;
@@ -1576,7 +2180,7 @@ function openAtlas(n=atlasNation,regional=false){
 }
 $('scopes').innerHTML=['Welt',...islands.map(s=>s.short)].map((label,i)=>`<button data-scope="${i-1}">${label}</button>`).join('');
 $('atlasClose').onclick=()=>$('atlas').close();
-$('atlas').addEventListener('close',()=>{if(worldVisible)view?.resume()});
+$('atlas').addEventListener('close',()=>{if(!$('atlas').open){setCityMode(false);if(worldVisible)view?.resume()}});
 $('openAtlas').onclick=$('world').onclick=()=>openAtlas();
 $('politicsMode').onclick=()=>{diplomatic=!diplomatic;atlasMap();countrySheet()};
 $('atlas').addEventListener('keydown',e=>{
@@ -1588,6 +2192,14 @@ $('atlas').addEventListener('keydown',e=>{
 $('atlas').addEventListener('click',e=>{
  const b=e.target.closest('[data-land],button');if(!b)return;
  const d=b.dataset;
+ if(d.cityToggle!==undefined||d.cityBack!==undefined)return toggleCity(!cityOpen);
+ if(d.cityStep){
+  const i=(countries.indexOf(atlasNation)+Number(d.cityStep)+countries.length)%countries.length;
+  return chooseCountry(countries[i])
+ }
+ if(d.orbit){cityRotation=(cityRotation+Number(d.orbit)+8)%8;return queueCity()}
+ if(d.cityLight!==undefined){cityNight=!cityNight;return queueCity()}
+ if(d.cityZoom){cityZoomIndex=foreignClamp(cityZoomIndex+Number(d.cityZoom),0,cityZooms.length-1);return queueCity()}
  if(d.land){
   const picker=b.closest('#countryPicker');
   chooseCountry(countryByName(d.land));
@@ -1608,7 +2220,14 @@ $('atlas').addEventListener('click',e=>{
  if(d.chartAction){
   const n=atlasNation;
   $('atlas').close();
-  if(d.chartAction==='show')return visit(n.x,n.z,innerWidth<650?98:90);
+  if(d.chartAction==='show'){
+   const close=cityOpen;
+   visit(n.x,n.z,close?42:innerWidth<650?98:90).then(()=>{
+    if(!worldVisible&&!loading&&!$('atlas').open&&$('modal').style.display!=='flex'){
+     openAtlas(n,true,true);$('cityStatus').textContent='WebGL nicht verfügbar'
+    }
+   });return
+  }
   if(n!==homeland)commandCountry=dipCountry=n.name;$(d.chartAction).click()
  }
 });
@@ -1677,8 +2296,9 @@ bind();
 $('campaign').hidden=free;$('sandbox').hidden=!free;
 if(!free)paintPass();
 hud();
-if(location.hash==='#weltkarte'){
- openAtlas(homeland);
+const initialCity=location.hash?.startsWith('#stadt=')?countryByName(location.hash.slice(7)):null;
+if(location.hash==='#weltkarte'||initialCity){
+ openAtlas(initialCity||homeland,false,!!initialCity);
  if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.pathname+location.search);
 }
 else if(free)openWorld();
@@ -1703,11 +2323,6 @@ groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(terrainColors,3)
 function surfaceTexture(kind){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle=kind==='ground'?'#c2c5b8':'#74868a';ctx.fillRect(0,0,256,256);let seed=719;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}for(let i=0;i<9000;i++){let x=rand()*256,y=rand()*256,v=Math.floor(110+rand()*130);ctx.fillStyle='rgba('+v+','+v+','+v+',0.32)';ctx.fillRect(x,y,1+rand()*5,1+rand()*3)}if(kind==='water'){for(let i=0;i<500;i++){ctx.strokeStyle='rgba(230,245,250,0.13)';ctx.beginPath();let x=rand()*256,y=rand()*256;ctx.moveTo(x,y);ctx.quadraticCurveTo(x+6,y-2,x+12+rand()*14,y);ctx.stroke()}}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='ground'?32:64,kind==='ground'?32:64);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
 const groundTexture=surfaceTexture('ground'),waterTexture=surfaceTexture('water');water.map=waterTexture;water.bumpMap=waterTexture;water.bumpScale=.18;water.roughness=.38;water.needsUpdate=true;
 const terrain=mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,map:groundTexture,bumpMap:groundTexture,bumpScale:.16,roughness:.96}));terrain.castShadow=false;
-const bark=mat(0x65513a),leafMats=[forest,mat(0x496b39),mat(0x63814a)],trunkGeo=new THREE.CylinderGeometry(.22,.34,2.8,7),pineGeo=new THREE.ConeGeometry(2.2,4,8),leafGeo=new THREE.IcosahedronGeometry(2.1,1);
-function tree(x,z,scale=1){let y=groundY(x,z),r=rnd(x,z),g=new THREE.Group();worldRoot.add(g);g.position.set(x,y,z);g.scale.setScalar(modelScale);let t=mesh(trunkGeo,bark,0,1.3*scale,0,g);t.scale.setScalar(scale);for(let k=0;k<3;k++){let q=mesh(r>.84?leafGeo:pineGeo,leafMats[k],r>.84?(k-1)*.85:0,(3.2+k*1.15)*scale,0,g);q.scale.setScalar(scale*(1-k*.17));q.rotation.y=r*6+k}}
-for(let x=-58;x<=58;x+=4.3)for(let z=-58;z<=58;z+=4.3){let r=rnd(x,z);let woodland=Math.max(Math.exp(-((x+36)**2+(z-26)**2)/240),Math.exp(-((x-7)**2+(z+43)**2)/130),Math.exp(-((x-2)**2+(z-41)**2)/170));if(r>.91-woodland*.48&&Math.hypot(x,z)>22&&Math.hypot(x-30,z-16)>16&&Math.hypot(x+27,z+23)>15&&Math.hypot(x-36,z+28)>15&&groundY(x,z)>.4&&groundY(x,z)<11)tree(x+r*2,z+r*2,.7+r*.55)}
-const rockGeo=new THREE.IcosahedronGeometry(1,1),rockMats=[mat(0x777e72),mat(0x9b9b89),mat(0x626d65)];
-for(let i=0;i<95;i++){let x=rnd(i,83)*100-50,z=rnd(i,29)*100-50,y=groundY(x,z);if(y<2.5||Math.hypot(x,z)<18)continue;let r=mesh(rockGeo,rockMats[i%3],x,y+.35,z);let k=.5+rnd(i,7)*1.8;r.scale.set(k*modelScale,k*.65*modelScale,k*1.2*modelScale);r.rotation.set(i*.7,i*.4,i*.2)}
 const meadowGeo=new THREE.ConeGeometry(.16,.65,3),meadowMat=new THREE.MeshStandardMaterial({color:0x789653,roughness:1});const meadow=new THREE.InstancedMesh(meadowGeo,meadowMat,1800);const dummy=new THREE.Object3D();let meadowCount=0;for(let i=0;i<2400&&meadowCount<1000;i++){let x=rnd(i,111)*100-50,z=rnd(i,222)*100-50,y=groundY(x,z);if(y<.2||y>5||Math.hypot(x,z)<17)continue;dummy.position.set(x,y+.2,z);dummy.rotation.set(.15,rnd(i,333)*6.28,.12);dummy.scale.setScalar((.5+rnd(i,444))*modelScale);dummy.updateMatrix();meadow.setMatrixAt(meadowCount++,dummy.matrix)}meadow.count=meadowCount;worldRoot.add(meadow);
 const skyModes=[{name:'Tag',sky:0x9bbcc7,sun:0xffebc4,power:3,ambient:2.2},{name:'Abend',sky:0xb58c81,sun:0xffad68,power:2.4,ambient:1.3},{name:'Nacht',sky:0x18283e,sun:0x9abaff,power:.65,ambient:.65}];let skyIndex=0;
 function applySky(){let m=skyModes[skyIndex];scene.background.setHex(m.sky);scene.fog.color.setHex(m.sky);sun.color.setHex(m.sun);sun.intensity=m.power;ambient.intensity=m.ambient;sun.position.set(toWorld(skyIndex===1?-85:-50),toWorld(skyIndex===1?32:100),toWorld(25));$('daylight').textContent=m.name}
@@ -1742,12 +2357,8 @@ else if(type==='Factory'){box(4.5,.14,5,m.concrete,3,.12,7.2,d);box(3.8,3.5,.15,
 else if(type==='Farm'){box(19,.16,12.8,m.soil,0,.1,12,d);for(let i=0;i<10;i++){let xx=-8.1+i*1.8;box(.68,.33,11.8,m.crop,xx,.32,12,d)}cylinder(1.1,1.1,4.2,m.steel,5.8,2.1,-2.7,d,12);let cap=mesh(new THREE.ConeGeometry(1.25,1.1,12),m.dark,5.8,4.7,-2.7,d);box(1.1,1.1,2,m.timber||m.brick,-5.7,.65,3,d)}
 else{box(9.2,.18,3,m.concrete,0,.13,5,d);box(2.1,3.2,.2,m.dark,0,1.85,3.61,d);for(let side of [-1,1]){box(1.3,.6,1.3,m.hedge,side*3.4,.35,5.2,d);box(1.6,.2,1.3,m.light,side*3.4,.1,5.2,d)}} 
 group.userData={building:true,name,type};return group}
-buildings.forEach(b=>b.obj=building(b.x,b.z,b.type,b.name));
+buildings.filter(b=>b.type!=='City').forEach(b=>b.obj=building(b.x,b.z,b.type,b.name));
 
-const houseWall=mat(0xa99c85),houseRoof=mat(0x66504a);
-
-function smallHouse(x,z,y,h,w,d){let g=new THREE.Group();worldRoot.add(g);g.position.set(x,y,z);g.scale.setScalar(modelScale);box(w,h,d,houseWall,0,h/2,0,g);let roof=mesh(new THREE.ConeGeometry(w*.87,2.2,4),houseRoof,0,h+1,0,g);roof.rotation.y=Math.PI/4;let detail=detailGroup(g),m=townMaterials;box(w+.6,.18,d+.65,m.concrete,0,.09,0,detail);box(.65,1.15,.13,m.dark,0,.66,d/2+.08,detail);for(let side of [-1,1]){box(.58,.65,.12,m.glass,side*w*.29,h*.62,d/2+.09,detail);box(.65,.1,.18,m.light,side*w*.29,h*.62-.38,d/2+.13,detail)}box(.4,1.2,.4,m.brick,w*.24,h+.85,-d*.2,detail);return g}
-for(const n of nations){for(let i=0;i<7;i++){let angle=i*Math.PI*2/7,rad=13+(i%2)*5,x=n.x+Math.cos(angle)*rad,z=n.z+Math.sin(angle)*rad;if(Math.abs(x)>49||Math.abs(z)>49||nationAt(x,z)!==n||groundY(x,z)<-.8)continue;let y=groundY(x,z),h=2.8+rnd(x,z)*3;smallHouse(x,z,y,h,3.2,3.8)}}
 function road(a,b){let dx=b.x-a.x,dz=b.z-a.z,steps=Math.max(2,Math.ceil(Math.hypot(dx,dz)*2)),pts=[];for(let i=0;i<=steps;i++){let t=i/steps;pts.push([a.x+dx*t,a.z+dz*t])}ribbon(pts,1.9,shoulder,.13);ribbon(pts,1.45,asphalt,.18);for(let i=2;i<pts.length-2;i+=7)ribbon(pts.slice(i,i+3),.07,lineMat,.21)}
 road(buildings[0],buildings[1]);road(buildings[0],buildings[2]);
 const uniform=mat(0x53634a),vest=mat(0x77765a),skin=mat(0xb99c7e),rubber=mat(0x252b29),armor=mat(0x65735c),steel=mat(0x414c46),mark=mat(0xd4c28b);
@@ -1766,12 +2377,56 @@ function makeLabel(name,x,z){const c=document.createElement('canvas');c.width=38
 buildings.forEach(b=>makeLabel(b.name,b.x,b.z));
 const remoteTerrain=[];
 for(const [cx,cz,climate] of [[218,-18,1],[-35,210,2]]){let geo=new THREE.PlaneGeometry(160,145,90,82);geo.rotateX(-Math.PI/2);let pos=geo.attributes.position,colors=[];for(let i=0;i<pos.count;i++){let x=pos.getX(i)+cx,z=pos.getZ(i)+cz,y=regionalHeight(x,z,cx,cz,climate);pos.setXYZ(i,x,y,z);let c=new THREE.Color(climate===1?0x637c65:0xa39968);if(y<.5)c.setHex(0xb6a582);if(y>5)c.lerp(new THREE.Color(0x858b80),Math.min(1,(y-5)/5));if(y>9)c.lerp(new THREE.Color(0xe1e4dc),Math.min(1,(y-9)/4));colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();let m=mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:groundTexture,roughness:1}));m.castShadow=false;remoteTerrain.push(m);
-for(const n of remoteRegions.filter(n=>Math.hypot(n.x-cx,n.z-cz)<90)){let y=regionalHeight(n.x,n.z,cx,cz,climate);smallHouse(n.x,n.z,y,5,5,5);for(let j=0;j<6;j++){let a=j*Math.PI/3,x=n.x+Math.cos(a)*12,z=n.z+Math.sin(a)*12,h=2+rnd(x,z)*3,gy=regionalHeight(x,z,cx,cz,climate);if(gy>-.8)smallHouse(x,z,gy,h,3,3)}makeLabel(n.name,n.x,n.z);labels[labels.length-1].position.y=y+13}
+for(const n of islands[climate].members){
+ makeLabel(n.name,n.x,n.z);labels[labels.length-1].position.y=regionalHeight(n.x,n.z,cx,cz,climate)+13
+}
 }
 
 // Overlay borders follow the same bisectors as the atlas. Sample the terrain
 // along both edges of each strip so the line hugs mountains and valleys.
 const surfaces=[terrain,...remoteTerrain];
+// Intersect rendered triangles with the sea plane, then fade the foam out
+// towards deep water. This overlay never participates in territory picking.
+function coastalWater(){
+ const verts=[],colors=[];
+ const surf=new THREE.Color(0xd1eee3),lagoon=new THREE.Color(0x48aaa4);
+ for(let surface of surfaces){
+  const geo=surface.geometry,idx=geo.index.array,pos=geo.attributes.position;
+  for(let j=0;j<idx.length;j+=3){
+   const edge=[];let wet;
+   for(let k=0;k<3;k++){
+    const a=idx[j+k],b=idx[j+(k+1)%3],ya=pos.getY(a),yb=pos.getY(b);
+    if(ya<seaLevel)wet=a;
+    if((ya>=seaLevel)===(yb>=seaLevel))continue;
+    const t=(seaLevel-ya)/(yb-ya);
+    edge.push([pos.getX(a)*(1-t)+pos.getX(b)*t,pos.getZ(a)*(1-t)+pos.getZ(b)*t])
+   }
+   if(edge.length!==2)continue;
+   const [[x,z],[u,v]]=edge,len=Math.hypot(u-x,v-z);
+   if(len<.001)continue;
+   let dx=(v-z)/len,dz=(x-u)/len;
+   if((pos.getX(wet)-x)*dx+(pos.getZ(wet)-z)*dz<0){dx=-dx;dz=-dz}
+   function point(a,b,w,c,alpha){
+    verts.push(a+dx*w,seaLevel+.042,b+dz*w);
+    colors.push(c.r,c.g,c.b,alpha)
+   }
+   function band(r,t,a,b,c,d){
+    point(x,z,r,a,c);point(u,v,r,a,c);point(u,v,t,b,d);
+    point(x,z,r,a,c);point(u,v,t,b,d);point(x,z,t,b,d)
+   }
+   const width=.16+.07*Math.sin(x*2+z*.8);
+   band(0,width,surf,surf,.86,.54);
+   band(width,2.7,lagoon,lagoon,.64,0)
+  }
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+ const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,depthWrite:false}));
+ m.renderOrder=1;worldRoot.add(m)
+}
+coastalWater();
+
 let tintOn=true;
 const terrainLayers=surfaces.map((surface,i)=>{
  const {position,color}=surface.geometry.attributes;
@@ -1951,7 +2606,53 @@ let graphicsMode=0;function applyGraphics(){let ratio=graphicsMode===1?1:graphic
 $('graphics').onclick=()=>{graphicsMode=(graphicsMode+1)%3;applyGraphics()};
 let detailMode=0;
 function detailVisible(distance,mode){return mode===1||mode===0&&distance<95}
-function updateArchitecture(){let visible=detailVisible(dist,detailMode);for(let g of architecturalDetails)g.visible=visible}
+// Shared materials and a fixed number of draw calls per city. Geometry changes
+// only with a construction or growth milestone, never with a camera movement.
+const districtStone=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.91});
+const districtGlass=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.36});
+const districts=new Map(),districtColor=new THREE.Color();
+let districtStamp='';
+function updateDistricts(){
+ const stamp=[buildings.length,government.housing,government.parks,government.schools,government.hospitals,
+  defence.airbase,defence.navalbase,logisticsState.hub?.x,logisticsState.hub?.z,...resourceSites.map(r=>+freightAvailable(r.id)),
+  ...railRoutes.map(r=>+railBuilt(r)),...countries.map(cityLevel)].join('|');
+ if(stamp!==districtStamp){
+  const blocked=cityExclusions();
+  for(let n of countries){
+   const old=districts.get(n),level=cityLevel(n);
+   if(n.island&&old&&old.level===level)continue;
+   const plan=cityPlan(n,blocked),g=new THREE.Group();g.position.set(n.x,0,n.z);g.rotation.y=-plan.style[4];
+   for(const [key,b] of Object.entries(districtMesh(plan))){
+    if(!b.c.length)continue;
+    const geo=new THREE.BufferGeometry(),colors=new Float32Array(b.p.length);
+    for(let j=0;j<b.c.length;j++){
+     districtColor.setHex(b.c[j]);
+     for(let i=0;i<3;i++)districtColor.toArray(colors,j*9+3*i)
+    }
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    geo.computeVertexNormals();geo.computeBoundingSphere();
+    const o=new THREE.Mesh(geo,key==='windows'?districtGlass:districtStone);
+    o.name=key;o.castShadow=key==='blocks'||key==='groves';o.receiveShadow=true;g.add(o)
+   }
+   if(old){worldRoot.remove(old.g);for(let o of old.g.children)o.geometry.dispose()}
+   worldRoot.add(g);districts.set(n,{g,level});
+   const city=buildings.find(b=>b.type==='City'&&b.name===n.name);
+   if(city){g.userData={building:true,name:city.name,type:'City'};city.obj=g}
+  }
+  districtStamp=stamp
+ }
+ for(let [n,{g}] of districts){
+  const range=Math.hypot(n.x-target.x,n.z-target.z);
+  const near=(detailMode===1||detailMode===0&&dist<135)&&range<dist*.94+25;
+  for(let o of g.children){
+   if(o.name==='trim'||o.name==='windows')o.visible=near&&(graphicsMode!==1||dist<65);
+   else if(o.name==='streets')o.visible=dist<260;
+   else if(o.name==='groves')o.visible=dist<(graphicsMode===1?115:340);
+   if(o.name==='blocks'||o.name==='groves')o.castShadow=near&&graphicsMode!==1
+  }
+ }
+}
+function updateArchitecture(){updateDistricts();let visible=detailVisible(dist,detailMode);for(let g of architecturalDetails)g.visible=visible}
 $('cityDetails').onclick=()=>{detailMode=(detailMode+1)%3;$('cityDetails').textContent='Stadtdetails: '+['Auto','An','Aus'][detailMode];updateArchitecture()};
 let labelMode=0;const nationalNames=new Set([...nations,...remoteRegions].map(n=>n.name));
 function labelVisible(name,d,mode){return mode===2?false:mode===1?nationalNames.has(name):nationalNames.has(name)||d<=85}
@@ -1988,7 +2689,7 @@ function civilianWalker(i){let g=new THREE.Group();civilRoot.add(g);g.scale.setS
 const civilCars=Array.from({length:12},(_,i)=>civilianCar(i)),civilWalkers=Array.from({length:15},(_,i)=>civilianWalker(i));
 for(let i=0;i<civilRoads.length;i++){let road=civilRoads[i];for(let t of [.25,.4,.55,.7]){let p=civilRoadPoint(road.points,t,2.2);if(groundY(p.x,p.z)<.2)continue;let g=new THREE.Group();streetRoot.add(g);g.position.set(p.x,groundY(p.x,p.z),p.z);g.scale.setScalar(modelScale);cylinder(.075,.11,3.4,civilPost,0,1.7,0,g,7);box(.85,.09,.12,civilPost,-.38,3.35,0,g);box(.38,.17,.28,civilLamp,-.72,3.3,0,g);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}}
 let civilMode=0;let lastGlow=-1;
-function updateCityLighting(){if(lastGlow===skyIndex)return;lastGlow=skyIndex;let v=windowGlow(skyIndex);for(let m of [cityWindow,civicWindow]){m.emissive.setHex(0xffbd70);m.emissiveIntensity=v}civilLamp.emissiveIntensity=v*1.5;civilTail.emissiveIntensity=v*.7}
+function updateCityLighting(){if(lastGlow===skyIndex)return;lastGlow=skyIndex;let v=windowGlow(skyIndex);for(let m of [cityWindow,civicWindow,districtGlass]){m.emissive.setHex(0xffbd70);m.emissiveIntensity=v}civilLamp.emissiveIntensity=v*1.5;civilTail.emissiveIntensity=v*.7}
 function animateCivilLife(now){updateCityLighting();let visible=civilVisible(civilMode,dist);civilRoot.visible=visible;streetRoot.visible=civilMode!==2&&dist<155;if(!visible)return;let n=civilCounts(government.population,government.housing,skyIndex===2,graphicsMode===1);for(let i=0;i<civilCars.length;i++){let g=civilCars[i],road=civilRoads[i%civilRoads.length];g.visible=i<n.cars&&!commandState.conflicts[road.nation]?.active;if(!g.visible)continue;let t=civilTrip(now,i,.000055),p=civilRoadPoint(road.points,t.t,t.reverse?-.66:.66);g.position.set(p.x,groundY(p.x,p.z)+.2,p.z);g.rotation.y=p.yaw+(t.reverse?Math.PI:0)}for(let i=0;i<civilWalkers.length;i++){let {g,legs}=civilWalkers[i],road=civilRoads[i%civilRoads.length];g.visible=i<n.walkers&&!commandState.conflicts[road.nation]?.active;if(!g.visible)continue;let t=civilTrip(now,i,.000021),p=civilRoadPoint(road.points,t.t,i%2?1.72:-1.72);g.position.set(p.x,groundY(p.x,p.z)+.12,p.z);g.rotation.y=p.yaw+(t.reverse?Math.PI:0);legs.forEach((l,j)=>l.rotation.x=Math.sin(now*.009+i+j*Math.PI)*.48)}}
 $('civilLife').onclick=()=>{civilMode=(civilMode+1)%3;$('civilLife').textContent='Stadtleben: '+['Auto','An','Aus'][civilMode]};
 let last=performance.now();function animate(now){
