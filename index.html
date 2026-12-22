@@ -358,7 +358,7 @@ a{color:var(--sea)}
 #countryData .frontChoices b{overflow-wrap:anywhere}
 #countryData .frontBox{padding:9px;margin-bottom:0}
 #chart [data-district]{cursor:pointer}#chart [data-district]:hover{filter:brightness(1.25)}
-#chart .districtMark{pointer-events:none}
+#chart .districtMark text{pointer-events:none}
 .training{color:#f9d797;font-weight:600}
 #modalBody:has(.frontChoices) #commandNation{font-size:17px;padding-block:5px}
 @media(max-width:440px){
@@ -1152,18 +1152,19 @@ function borderPolygon(n){
 }
 // District sites use island-local coordinates. National borders and capitals
 // are permanent. Every occupation polygon stays inside its sovereign country.
+// Columns: site x, z, name, label x, z. Anchor numbers on land away from borders.
 const frontSites={
- Orvannis:[[23,1,'Steinbrücke'],[12,23,'Walzwerke'],[1,44,'Südhöfe']],
- Terenza:[[-5,-28,'Passwacht'],[-24,-5,'Mühlengrund'],[-45,24,'Weideland']],
- Solkar:[[6,-30,'Rotpass'],[17,-21,'Ölfelder'],[23,-10,'Sonnenhain']],
- Kaldor:[[-51,-18,'Westtor'],[-42,-44,'Eisenklippen'],[-6,-47,'Nordbucht']],
- Marovia:[[22,-42,'Nordkai'],[49,-26,'Werftviertel'],[55,1,'Salzwiesen']],
- Edras:[[-56,0,'Windhafen'],[-45,25,'Werkbucht'],[-21,41,'Südaue']],
- Nymara:[[52,16,'Ostkai'],[42,32,'Kornspeicher'],[6,46,'Marschland']],
- Avarin:[[-51,8,'Handelskai'],[-59,-11,'Küstenwald'],[-35,-34,'Hochweide']],
- Darsen:[[-17,-45,'Nordtor'],[3,-54,'Hüttenwerk'],[36,-37,'Osthang']],
- Belvar:[[42,-14,'Felsenhafen'],[56,-3,'Erzgrube'],[39,31,'Weidetal']],
- Qereth:[[-43,30,'Südwestkai'],[-20,48,'Bohrfeld'],[10,44,'Sonnenfeld']]
+ Orvannis:[[23,1,'Steinbrücke',28,1],[12,23,'Walzwerke',15,22],[1,44,'Südhöfe',6,47]],
+ Terenza:[[-5,-28,'Passwacht',-9,-39],[-24,-5,'Mühlengrund',-33,-1],[-45,24,'Weideland',-45,13]],
+ Solkar:[[6,-30,'Rotpass',10,-50],[17,-21,'Ölfelder',19,-24],[23,-10,'Sonnenhain',29,-12]],
+ Kaldor:[[-51,-18,'Westtor',-51,-20],[-42,-44,'Eisenklippen',-43,-42],[-6,-47,'Nordbucht',-6,-45]],
+ Marovia:[[22,-42,'Nordkai',22,-46],[49,-26,'Werftviertel',46,-19],[55,1,'Salzwiesen',55,-1]],
+ Edras:[[-56,0,'Windhafen',-56,2],[-45,25,'Werkbucht',-53,21],[-21,41,'Südaue',-21,43]],
+ Nymara:[[52,16,'Ostkai',48,17],[42,32,'Kornspeicher',40,28],[6,46,'Marschland',6,48]],
+ Avarin:[[-51,8,'Handelskai',-60,8],[-59,-11,'Küstenwald',-63,-4],[-35,-34,'Hochweide',-34,-39]],
+ Darsen:[[-17,-45,'Nordtor',-14,-44],[3,-54,'Hüttenwerk',3,-53],[36,-37,'Osthang',36,-32]],
+ Belvar:[[42,-14,'Felsenhafen',39,-9],[56,-3,'Erzgrube',61,-2],[39,31,'Weidetal',33,31]],
+ Qereth:[[-43,30,'Südwestkai',-45,31],[-20,48,'Bohrfeld',-16,47],[10,44,'Sonnenfeld',7,44]]
 };
 function clipBisector(ring,a,b){
  const side=([x,z])=>(x-(a[0]+b[0])/2)*(b[0]-a[0])+(z-(a[1]+b[1])/2)*(b[1]-a[1]);
@@ -1179,8 +1180,8 @@ function districtPlan(n){
  const s=islands[n.island],sites=[...frontSites[n.name],[n.x-s.x,n.z-s.z,n.name]];
  return sites.map((a,id)=>{
   const poly=sites.reduce((ring,b)=>a===b?ring:clipBisector(ring,a,b),borderPolygon(n));
-  const [x,z,name]=a;
-  return {id,name,x:x+s.x,z:z+s.z,poly,path:'M'+poly.map(p=>p.map(v=>v.toFixed(3)).join(' ')).join('L')+'Z'}
+  const [x,z,name,labelX,labelZ]=a;
+  return {id,name,x:x+s.x,z:z+s.z,labelX,labelZ,poly,path:'M'+poly.map(p=>p.map(v=>v.toFixed(3)).join(' ')).join('L')+'Z'}
  })
 }
 const districts=Object.fromEntries(countries.slice(1).map(n=>[n.name,districtPlan(n)]));
@@ -2381,7 +2382,7 @@ function frontDetail(n){return free&&n!==homeland&&n===atlasNation&&atlasScope==
 function frontOverlay(n){
  const detail=frontDetail(n),held=heldDistricts(n.name);
  if(!detail&&!held.length)return '';
- const s=islands[n.island],focus=focusDistrict(n.name),parts=[];
+ const focus=focusDistrict(n.name),parts=[];
  for(const d of districts[n.name].slice(0,3)){
   const ours=held.includes(d.id),aim=detail&&focus===d.id;
   if(!detail&&!ours)continue;
@@ -2392,13 +2393,18 @@ function frontOverlay(n){
  }
  const line=frontEdges(n).map(([p,q])=>'M'+p.join(' ')+'L'+q.join(' ')).join('');
  if(line)parts.push(`<g fill="none" pointer-events="none"><path stroke="#1c302f" stroke-width="1.75" d="${line}"/><path stroke="#fff2b5" stroke-width=".86" d="${line}"/></g>`);
- if(detail)for(const d of districts[n.name].slice(0,3)){
+ return parts.join('')
+}
+function districtNumbers(n){
+ if(!frontDetail(n))return '';
+ const held=heldDistricts(n.name),focus=focusDistrict(n.name),parts=[];
+ for(const d of districts[n.name].slice(0,3)){
   const ours=held.includes(d.id),aim=d.id===focus;
   const color=ours?'#ffd474':aim?'#a6f9ed':'#fff8df';
-  parts.push(`<g transform="translate(${d.x-s.x} ${d.z-s.z})" class="districtMark">
-    ${aim?'<circle r="5.9" fill="none" stroke="#152930" stroke-width="1.8"/><circle r="5.9" fill="none" stroke="#a6f9ed" stroke-width=".85"/>':''}
-    <circle r="4.2" fill="${color}" stroke="#152930" stroke-width=".9"/>
-    <text text-anchor="middle" y="1.92" font-size="5.5" font-family="system-ui" font-weight="750" fill="#112932">${d.id+1}</text>
+  parts.push(`<g transform="translate(${d.labelX} ${d.labelZ})" class="districtMark" data-land="${n.name}" data-district="${d.id}">
+    ${aim?'<circle r="4.85" fill="none" stroke="#152930" stroke-width="1.8"/><circle r="4.85" fill="none" stroke="#a6f9ed" stroke-width=".85"/>':''}
+    <circle r="3.65" fill="${color}" stroke="#152930" stroke-width=".9"/>
+    <text text-anchor="middle" y="1.67" font-size="4.85" font-family="system-ui" font-weight="750" fill="#112932">${d.id+1}</text>
    </g>`)
  }
  return parts.join('')
@@ -2445,6 +2451,7 @@ function outline(s,i){
    ${active&&!frontDetail(atlasNation)?`<path d="${atlasNation.poly}" stroke="#13252b" stroke-width="3.3"/><path d="${atlasNation.poly}" stroke="#fff5cc" stroke-width="1.9"/><path d="${atlasNation.poly}" fill="url(#chosenStripe)"/>`:''}
    </g>
   </g>
+  ${active?districtNumbers(atlasNation):''}
   <use href="#${id}" fill="none" stroke="#fff1bf" stroke-width=".64" pointer-events="none"/>
  </g>`
 }
@@ -2457,7 +2464,8 @@ function atlasName(n){
  const h=fs*1.76;
  // Leader dots show actual capitals when an island is enlarged.
  const px=cx+(n.x-s.x)*scale,pz=cz+(n.z-s.z)*scale;
- const x=cx+n.label[0]*scale, y=cz+n.label[1]*scale;
+ const anchor=frontDetail(n)&&({Marovia:[21,-18],Nymara:[15,32]})[n.name]||n.label;
+ const x=cx+anchor[0]*scale, y=cz+anchor[1]*scale;
  const ly=zoom&&Math.abs(y-pz)<h*.85?pz+(y>pz?1:-1)*(h*.95):y;
  const fg=home?'#19292d':active?'#172732':'#fffefa',bg=home?'#ffdc84':active?'#fff4d2':'#0a202cef';
  return `${zoom?`<path pointer-events="none" d="M${x} ${ly} L${px} ${pz}" stroke="#202e32" stroke-width=".7"/><circle pointer-events="none" cx="${px}" cy="${pz}" r="2" fill="#ffebb7" stroke="#11242c" stroke-width=".9"/>`:''}
@@ -2498,7 +2506,7 @@ function atlasMap(){
   (zoom?'<span class="keyBit"><em>●</em> Hauptstadt</span>':'<span class="keyBit">12 Länder · 3 Inseln</span>'))+
   (state?'<span class="keyBit">⚔ Konflikt</span>':'')+
   (frontDetail(atlasNation)?'<span class="keyBit"><em>①</em> Bezirk auswählen</span>':'')+
-  (visible.some(n=>heldDistricts(n.name).length)?'<span class="keyBit"><i style="background:repeating-linear-gradient(50deg,#eac161 0 3px,#876131 3px 5px)"></i>◆ Veyra besetzt · helle Frontlinie</span>':Object.values(commandState.regions).some(r=>r.administered)?'<span class="keyBit">◆ Zone unter Veyra</span>':'');
+  (visible.some(n=>heldDistricts(n.name).length)?'<span class="keyBit"><i style="background:repeating-linear-gradient(50deg,#eac161 0 3px,#876131 3px 5px)"></i>◆ Von Veyra besetzt · helle Frontlinie</span>':Object.values(commandState.regions).some(r=>r.administered)?'<span class="keyBit">◆ Zone unter Veyra</span>':'');
  $('politicsMode').setAttribute('aria-pressed',String(diplomatic));
  $('scopes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.scope===atlasScope)))
 }
@@ -2541,6 +2549,7 @@ function countrySheet(){
 }
 function chooseCountry(n,focus=false){
  if(!n)return;
+ if(atlasNation!==n)$('countrySheet').scrollTop=0;
  atlasNation=n;if(atlasScope!==-1)atlasScope=n.island;
  atlasMap();countrySheet();
  if(focus)$('chart').querySelector('.mapLabel[aria-pressed="true"]')?.focus({preventScroll:true})
@@ -2551,7 +2560,7 @@ function openAtlas(n=atlasNation,regional=false,city=false){
  closePanel();hideModal();$('tip').hidden=true;setCityMode(city);
  diplomatic=false;atlasScope=regional?n.island:-1;
  $('atlasRound').textContent=(drill?'Übung · ohne Speicherung · R':'Nerath · Runde ')+turn;
- $('atlas').showModal();$('atlas').scrollTop=0;
+ $('atlas').showModal();$('atlas').scrollTop=0;$('countrySheet').scrollTop=0;
  chooseCountry(n)
 }
 $('scopes').innerHTML=['Welt',...islands.map(s=>s.short)].map((label,i)=>`<button data-scope="${i-1}">${label}</button>`).join('');

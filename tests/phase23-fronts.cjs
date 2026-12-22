@@ -29,6 +29,12 @@ const send=(g,district,ids=[1,2,3,4,5])=>ok(g,`authorizeMission("Solkar",${JSON.
   relations[n.name]=30;declareConflict(n.name);
   for(const d of plan.slice(0,3)){
    if(nationAt(d.x,d.z,n.island)!==n||cityGround[n.island](d.x,d.z)<=seaLevel)throw Error('site off land '+d.name);
+   const lx=s.x+d.labelX,lz=s.z+d.labelZ;
+   if(nationAt(lx,lz,n.island)!==n||districtAt(n,lx,lz)!==d||cityGround[n.island](lx,lz)<=seaLevel)throw Error('label outside '+d.name);
+   for(let j=0;j<12;j++){
+    const x=lx+3.6*Math.cos(j*Math.PI/6),z=lz+3.6*Math.sin(j*Math.PI/6);
+    if(nationAt(x,z,n.island)!==n||districtAt(n,x,z)!==d||cityGround[n.island](x,z)<=seaLevel)throw Error('label touches boundary '+d.name)
+   }
    territoryResult(n.name,true,d.id);
    if(controllerAt(n,d.x,d.z)!==homeland||controllerAt(n,n.x,n.z)!==n||!frontEdges(n).length)throw Error('control '+d.name)
   }
