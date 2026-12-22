@@ -334,6 +334,40 @@ a{color:var(--sea)}
  #cityStatus{font-size:12px}
 }
 @media(max-height:530px) and (orientation:landscape){#cityFrame{max-height:none;aspect-ratio:1.65}}
+.frontBox{padding:12px;background:linear-gradient(120deg,#0c222a,#132f34);border:1px solid #406065;border-radius:8px;margin:10px 0 13px}
+.frontMeter,.forceRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.frontMeter b,.frontAlert{color:#f9d18c}.frontMeter span,.frontStatus{color:#c8d9d7;font-variant-numeric:tabular-nums}
+.frontBar{height:6px;margin:7px 0 11px;border-radius:2px;background:#395357;position:relative;overflow:hidden}
+.frontBar i{display:block;background:linear-gradient(90deg,#ce9951,#ffe2a3);height:100%}
+.frontBar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#102b31 calc(25% - 2px) 25%)}
+.frontChoices{display:grid;gap:5px;margin:7px 0}
+#modalBody .frontChoices button,#countryData .frontChoices button{display:grid;align-items:center;text-align:left;grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;margin:0;width:100%;font-size:13px;padding:6px 9px;min-height:40px;line-height:1.2}
+.frontChoices i{font:700 12px system-ui;display:grid;place-items:center;width:22px;height:22px;border:1px solid #a5c2c4;border-radius:50%}
+.frontChoices strong,.frontGain{font-weight:600;color:#a1e5cc}
+.frontChoices button[aria-pressed=true]{background:#204951;border-color:#86d6da}
+.frontChoices [aria-pressed=true] i{color:#0a2228;background:var(--sea);border-color:var(--sea)}
+.frontChoices .taken:disabled{opacity:1;background:#3e4035;border-color:#ad925e}
+.frontChoices .taken i{background:var(--brass);border-color:var(--brass);color:#102832}
+.frontChoices span{color:#bad9db;font-size:11px}.frontChoices .taken span{color:#ffdb98}
+.frontStatus,.frontGain,.frontAlert{font-size:13px;margin:6px 0}
+.forceRow{border-top:1px solid var(--line)}.forceRow label{flex:1;padding:6px 0}.forceRow small{display:block;margin-left:29px}
+.forceRow button{min-height:33px;padding:5px 7px;font-size:12px}
+#sendOrder{display:block;width:100%}
+#countryData .frontChoices button{padding:5px 6px;gap:4px;font-size:12px}
+#countryData .frontChoices i{width:20px;height:20px}
+#countryData .frontChoices b{overflow-wrap:anywhere}
+#countryData .frontBox{padding:9px;margin-bottom:0}
+#chart [data-district]{cursor:pointer}#chart [data-district]:hover{filter:brightness(1.25)}
+#chart .districtMark{pointer-events:none}
+.training{color:#f9d797;font-weight:600}
+#modalBody:has(.frontChoices) #commandNation{font-size:17px;padding-block:5px}
+@media(max-width:440px){
+ #modalBody:has(.frontChoices){padding:10px}.frontBox{padding:8px}
+ #modalBody .frontChoices button{gap:4px;padding:6px;font-size:12px}
+ .frontChoices b{overflow-wrap:anywhere}.frontChoices strong{font-size:12px}
+ .frontChoices i{width:20px;height:20px}.frontMeter{font-size:12px}
+}
+
 </style></head>
 <body>
 <dialog id="atlas" aria-labelledby="atlasTitle">
@@ -394,7 +428,7 @@ a{color:var(--sea)}
 <button id="turn" class="primary">Runde beenden →</button>
 </aside></div>
 </main>
-<main id="sandbox" hidden><h1>Veyra · Freies Spiel</h1><div id="standings"></div><p>Wähle ein Land oder öffne ein Menü unten. Deine Kampagne bleibt separat gespeichert.</p><div class="flex"><button id="backCampaign">Zur Kampagne</button><button id="nextFree" class="primary">Runde beenden →</button></div></main>
+<main id="sandbox" hidden><h1>Veyra · Freies Spiel</h1><p class="training" id="training" hidden>Übung · ohne Speicherung. <button id="endDrill">Zum freien Spiel</button></p><div id="standings"></div><p>Wähle ein Land oder öffne ein Menü unten. Deine Kampagne bleibt separat gespeichert.</p><div class="flex"><button id="backCampaign">Zur Kampagne</button><button id="nextFree" class="primary">Runde beenden →</button></div></main>
 <div id="worldBar" hidden><button id="pick">Einheiten</button><button id="home">Veyra</button><button id="worldAction" class="primary">Zur Taktikkarte</button></div>
 <footer><div class="bar"><div id="actions"><button data-panel="military">Militär</button><button data-panel="industry">Wirtschaft</button><button data-panel="politics">Staat</button><button data-panel="view">Ansicht</button><button id="options">Spiel</button></div><div id="commandPanel" hidden><div data-group="military" hidden><button id="recruit">Infanterie · 120</button><button id="operations">Einsatzleitung</button><button id="defence">Streitkräfte</button><button id="tank">Panzer · 340 + 20 Stahl</button></div><div data-group="industry" hidden><button id="transport">Verkehr</button><button id="aviation">Luftverkehr</button><button id="shipping">Seehandel</button><button id="research">Forschung</button><button id="economy">Rohstoffe & Produktion</button><button id="resourceSites">Rohstoffgebiete</button><button id="logistics">Güterlogistik</button><button id="build">Gebäude bauen</button></div><div data-group="politics" hidden><button id="world">Weltkarte</button><button id="diplomacy">Diplomatie</button><button id="government">Verwaltung</button><button id="intel">Geheimdienst</button><button id="council">Staatsrat</button></div><div data-group="view" hidden><button id="toWorld">3D-Welt</button><button id="weather">Wetter</button><button id="daylight">Tageszeit</button><button id="overview">Weltansicht</button><button id="territoryTint">Länderfarben: An</button><button id="regionalView">Landesansicht</button><button id="detailView">Nahansicht</button><button id="labelView">Namen: Auto</button><button id="cityDetails">Stadtdetails: Auto</button><button id="civilLife">Stadtleben: Auto</button><button id="mapLayer">Einsatzanzeige: An</button><button id="resourceLayer">Rohstoffkarte: Aus</button><button id="graphics">Grafik: Auto</button><button id="cameraMode">Kamera: Schieben</button></div></div><div id="info"><b id="unit"></b><div id="desc"></div></div></div></footer>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><article id="article"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Schliessen">✕</button></div><div id="modalBody"></div></article></div>
@@ -404,6 +438,8 @@ a{color:var(--sea)}
 // NERATH • Die Pässe von Veyra. The sandbox retains the original save key.
 const $=id=>document.getElementById(id);
 const free=new URL(location.href).searchParams.get('spiel')==='frei';
+// An optional, in-memory practice session never reads or writes either save.
+const drill=free&&new URL(location.href).searchParams.get('uebung')==='grenze';
 const slot=free?'nerath3d':'nerath.passes.v1';
 let hardStart=false;let campaign=null, storageOK=true, worldVisible=false, view, loading=false;
 let dist=112,pitch=1.02;
@@ -434,8 +470,8 @@ addUnit('Soldat',5,5,1);addUnit('Soldat',8,7,2);addUnit('Panzer',-6,8,3);addUnit
 const remoteRegions=[{name:'Kaldor',x:190,z:-55,focus:'Bergbau'},{name:'Marovia',x:245,z:-35,focus:'Seefahrt'},{name:'Edras',x:190,z:0,focus:'Forschung'},{name:'Nymara',x:245,z:20,focus:'Landwirtschaft'},{name:'Avarin',x:-85,z:185,focus:'Handel'},{name:'Darsen',x:-25,z:170,focus:'Industrie'},{name:'Belvar',x:15,z:225,focus:'Bergbau'},{name:'Qereth',x:-55,z:240,focus:'Energie'}];
 function regionalHeight(x,z,cx,cz,climate){let a=x-cx,b=z-cz,r=Math.hypot(a/75,b/65);return 2.6+1.7*Math.sin(a*.09)+1.2*Math.cos(b*.12)+climate*5*Math.exp(-((a+25)**2+(b-12)**2)/450)-Math.max(0,r-.73)*27}
 const logisticsState={level:0,hub:null,enabled:{},lastRound:-1,report:[]};const resourceState={levels:{},lastRound:-1};const commandState={units:{},conflicts:{},missions:[],history:[],next:1,lastRound:-1,regions:{}};const foreignState={countries:{},news:[],lastRound:-1,agreements:{},proposals:[],nextProposal:1,politicalRound:-1,disputes:{}};const intelState={next:1,ops:[],files:[],sources:{},audits:{},completed:0};const councilState={history:[],decisions:{},session:null,agents:[],contacts:{},mail:[],lastEvaluated:-1};const defence={airbase:false,navalbase:false,jets:0,ships:0,patrol:false};const government={population:12000,tax:15,satisfaction:75,schools:0,hospitals:0,housing:0,parks:0,lastRevenue:0,lastExpense:0};const transport={rail:false,air:false};const aviationState={level:0,routes:{},lastRound:-1,report:[]};const railState={level:0,routes:{},lastRound:-1,report:[]};const shipping={east:false,south:false,nymara:false,qereth:false};const harborState={level:0,lastRound:-1,report:[]};const tech={Industrie:0,Logistik:0,Energie:0},reports=[];const stock={Eisen:120,Holz:160,Öl:100,Stahl:40};let production='Stahl';
-function save(){try{if(!storageOK)throw Error();localStorage.setItem(slot,JSON.stringify({campaign:campaign?{...campaign,selection:chosen}:null,turn,cash,food,energy,nextId,relations,pacts,stock,production,tech,reports,shipping,harborState,transport,railState,aviationState,government,defence,councilState,intelState,foreignState,commandState,resourceState,logisticsState,units:units.map(u=>({id:u.id,type:u.type,x:u.x,z:u.z,tx:u.tx,tz:u.tz})),extra:buildings.slice(6).map(b=>({x:b.x,z:b.z,type:b.type,name:b.name}))}))}catch(e){storageOK=false;$('saveFlag').hidden=false}hud()}
-try{let a=JSON.parse(localStorage.getItem(slot));if(a&&!free&&a.newCampaign){hardStart=a.newCampaign==='hard'}else if(a){
+function save(){view?.syncFront();if(drill){hud();return}try{if(!storageOK)throw Error();localStorage.setItem(slot,JSON.stringify({campaign:campaign?{...campaign,selection:chosen}:null,turn,cash,food,energy,nextId,relations,pacts,stock,production,tech,reports,shipping,harborState,transport,railState,aviationState,government,defence,councilState,intelState,foreignState,commandState,resourceState,logisticsState,units:units.map(u=>({id:u.id,type:u.type,x:u.x,z:u.z,tx:u.tx,tz:u.tz})),extra:buildings.slice(6).map(b=>({x:b.x,z:b.z,type:b.type,name:b.name}))}))}catch(e){storageOK=false;$('saveFlag').hidden=false}hud()}
+try{let a=drill?null:JSON.parse(localStorage.getItem(slot));if(a&&!free&&a.newCampaign){hardStart=a.newCampaign==='hard'}else if(a){
  if(!Number.isInteger(a.turn)||!Array.isArray(a.units)||![a.cash,a.food,a.energy,a.nextId].every(Number.isFinite)||(!free&&!a.campaign?.squads))throw Error();
  campaign=free?null:a.campaign;
 turn=a.turn;cash=a.cash;food=a.food;energy=a.energy;nextId=a.nextId;Object.assign(stock,a.stock||{});production=a.production||'Stahl';Object.assign(tech,a.tech||{});Object.assign(shipping,a.shipping||{});Object.assign(harborState,a.harborState||{});Object.assign(transport,a.transport||{});Object.assign(aviationState,a.aviationState||{});Object.assign(railState,a.railState||{});Object.assign(government,a.government||{});Object.assign(defence,a.defence||{});Object.assign(councilState,a.councilState||{});Object.assign(intelState,a.intelState||{});Object.assign(foreignState,a.foreignState||{});Object.assign(commandState,a.commandState||{});Object.assign(resourceState,a.resourceState||{});Object.assign(logisticsState,a.logisticsState||{});reports.push(...(a.reports||[]));Object.assign(relations,a.relations||{});Object.assign(pacts,a.pacts||{});units.length=0;a.units.forEach(u=>{const v=addUnit(u.type,u.x,u.z,u.id);v.tx=u.tx??u.x;v.tz=u.tz??u.z});buildings.push(...(a.extra||[]))}}catch(e){storageOK=false;$('saveFlag').hidden=false}
@@ -1110,17 +1146,76 @@ function borderPolygon(n){
  let ring=[[-s.w/2,-s.h/2],[s.w/2,-s.h/2],[s.w/2,s.h/2],[-s.w/2,s.h/2]];
  for(const m of s.members){
   if(n===m)continue;
-  const side=([x,y])=>(x+s.x-(m.x+n.x)/2)*(m.x-n.x)+(y+s.z-(m.z+n.z)/2)*(m.z-n.z);
-  const next=[];
-  ring.forEach((a,i)=>{
-   const b=ring[(i+1)%ring.length],da=side(a),db=side(b);
-   if(da<=0)next.push(a);
-   if((da<=0)!==(db<=0))next.push(a.map((v,j)=>v+(b[j]-v)*da/(da-db)))
-  });
-  ring=next
+  ring=clipBisector(ring,[n.x-s.x,n.z-s.z],[m.x-s.x,m.z-s.z])
  }
  return ring
 }
+// District sites use island-local coordinates. National borders and capitals
+// are permanent. Every occupation polygon stays inside its sovereign country.
+const frontSites={
+ Orvannis:[[23,1,'Steinbrücke'],[12,23,'Walzwerke'],[1,44,'Südhöfe']],
+ Terenza:[[-5,-28,'Passwacht'],[-24,-5,'Mühlengrund'],[-45,24,'Weideland']],
+ Solkar:[[6,-30,'Rotpass'],[17,-21,'Ölfelder'],[23,-10,'Sonnenhain']],
+ Kaldor:[[-51,-18,'Westtor'],[-42,-44,'Eisenklippen'],[-6,-47,'Nordbucht']],
+ Marovia:[[22,-42,'Nordkai'],[49,-26,'Werftviertel'],[55,1,'Salzwiesen']],
+ Edras:[[-56,0,'Windhafen'],[-45,25,'Werkbucht'],[-21,41,'Südaue']],
+ Nymara:[[52,16,'Ostkai'],[42,32,'Kornspeicher'],[6,46,'Marschland']],
+ Avarin:[[-51,8,'Handelskai'],[-59,-11,'Küstenwald'],[-35,-34,'Hochweide']],
+ Darsen:[[-17,-45,'Nordtor'],[3,-54,'Hüttenwerk'],[36,-37,'Osthang']],
+ Belvar:[[42,-14,'Felsenhafen'],[56,-3,'Erzgrube'],[39,31,'Weidetal']],
+ Qereth:[[-43,30,'Südwestkai'],[-20,48,'Bohrfeld'],[10,44,'Sonnenfeld']]
+};
+function clipBisector(ring,a,b){
+ const side=([x,z])=>(x-(a[0]+b[0])/2)*(b[0]-a[0])+(z-(a[1]+b[1])/2)*(b[1]-a[1]);
+ const next=[];
+ ring.forEach((p,i)=>{
+  const q=ring[(i+1)%ring.length],u=side(p),v=side(q);
+  if(u<=0)next.push(p);
+  if((u<=0)!==(v<=0))next.push(p.map((t,j)=>t+(q[j]-t)*u/(u-v)))
+ });
+ return next
+}
+function districtPlan(n){
+ const s=islands[n.island],sites=[...frontSites[n.name],[n.x-s.x,n.z-s.z,n.name]];
+ return sites.map((a,id)=>{
+  const poly=sites.reduce((ring,b)=>a===b?ring:clipBisector(ring,a,b),borderPolygon(n));
+  const [x,z,name]=a;
+  return {id,name,x:x+s.x,z:z+s.z,poly,path:'M'+poly.map(p=>p.map(v=>v.toFixed(3)).join(' ')).join('L')+'Z'}
+ })
+}
+const districts=Object.fromEntries(countries.slice(1).map(n=>[n.name,districtPlan(n)]));
+function districtAt(n,x,z){
+ const dist=d=>(d.x-x)**2+(d.z-z)**2;
+ return districts[n.name]?.reduce((a,b)=>dist(a)<dist(b)?a:b)
+}
+// Civil ownership (building rights, diplomacy and city generation) stays with
+// nationAt. Military control drives the map, terrain, fronts and settlement.
+function heldDistricts(n){
+ return free&&commandState.conflicts[n]?.active?commandState.regions[n]?.held||[]:[]
+}
+function controllerAt(n,x,z){
+ const held=heldDistricts(n.name);
+ return held.length&&held.includes(districtAt(n,x,z).id)?homeland:n
+}
+function frontKey(){
+ return free?countries.slice(1).map(n=>heldDistricts(n.name).join('')).join('|'):''
+}
+// Each internal edge separates exactly two district sites. Keep it only when
+// the controller differs. Original political lines remain the legal boundary.
+function frontEdges(n){
+ const held=heldDistricts(n.name),edges=[],s=islands[n.island];
+ for(const id of held){
+  const {poly}=districts[n.name][id];
+  poly.forEach((a,i)=>{
+   const b=poly[(i+1)%poly.length],u=b[0]-a[0],v=b[1]-a[1],l=Math.hypot(u,v);
+   if(l<.001)return;
+   const x=s.x+(a[0]+b[0])/2+.01*v/l,z=s.z+(a[1]+b[1])/2-.01*u/l;
+   if(nationAt(x,z,n.island)===n&&controllerAt(n,x,z)!==homeland)edges.push([a,b])
+  })
+ }
+ return edges
+}
+
 // Use the same grid, triangle diagonals and water level as PlaneGeometry.
 // Joining crossings by shared edge also preserves small bays and inland water.
 function coastPath(s){
@@ -1205,7 +1300,7 @@ function councilDecision(i,decision){let id=turn+':'+i;if(!Number.isInteger(i)||
 function councilMenu(){if(!councilState.session||councilState.session.turn!==turn||!councilState.session.baseline)councilState.session=councilSession();let q=councilState.session;modal('Staatsrat · Runde '+turn,'<p>Berater tauschen unverbindliche Informationen aus. Nur du entscheidest.</p>'+q.proposals.map(p=>{let a=advisers[p.a],agent=councilState.agents[p.a],d=councilState.decisions[turn+':'+p.a];return '<details open><summary><b>'+a.name+' · '+a.role+'</b> · Loyalität '+agent.loyalty+'/100</summary><p><small>'+a.style+' · Zuverlässigkeitsprofil '+a.trust+'/100<br>Interesse: '+a.interest+'</small></p><p>'+p.msg+'<br>Priorität: '+['','Normal','Erhöht','Dringend'][p.priority]+'</p>'+(d?'<p>Entscheidung: '+d+'</p>':'<button data-review="'+p.a+'">Prüfen</button> <button data-reject="'+p.a+'">Ablehnen</button>')+'<details><summary>Gedächtnis ('+agent.memory.length+')</summary>'+agent.memory.slice().reverse().map(m=>'<p>Runde '+m.turn+' · '+m.message+'</p>').join('')+'</details></details>'}).join('')+'<hr><details><summary>Interner Austausch</summary>'+q.debate.map(d=>'<p>'+d+'</p>').join('')+'</details><details open><summary>Internationale Beraterpost ('+councilState.mail.length+')</summary>'+ (councilState.mail.length?councilState.mail.slice(-6).reverse().map(m=>'<p>Runde '+m.turn+' · <b>'+m.country+'</b><br>'+m.msg+'</p>').join(''):'<p>Erste Nachrichten nach Abschluss einer Runde.</p>')+'<small>Simulierte Kontakte; kein Vertrag und keine Änderung von Beziehungen.</small></details><details><summary>Entscheidungsprotokoll</summary>'+councilState.history.slice(-10).reverse().map(h=>'<p>'+h+'</p>').join('')+'</details><p><small>Lokale regelbasierte Simulation. Loyalität reagiert auf Ablehnung und beobachtete Entwicklungen, nicht auf nachgewiesene Ursachen.</small></p>')}
 $('council').onclick=councilMenu;
 $('modal').addEventListener('click',e=>{let v=e.target.dataset.review??e.target.dataset.reject;if(v===undefined)return;let i=Number(v),p=councilState.session?.proposals[i];if(!p)return;let decision=e.target.dataset.review!==undefined?'Zur Prüfung':'Abgelehnt';if(!councilDecision(i,decision))return;save();if(decision==='Zur Prüfung')$(p.action).click();else councilMenu()});
-function economy(){modal('Wirtschaft & Rohstoffe',Object.entries(stock).map(([k,v])=>'<p><b>'+k+': '+v+'</b> <button data-buy="'+k+'">+20 · 60 Geld</button> <button data-sell="'+k+'">−20 · 40 Geld</button></p>').join('')+'<p>Industrieproduktion: '+production+'</p><button data-prod="Stahl">Stahl produzieren</button> <button data-prod="Öl">Öl fördern</button><p>Stahlproduktion benötigt Eisen und Energie. Panzer benötigen Stahl beim Bau und Öl pro Runde.</p>')}
+function economy(){modal('Wirtschaft & Rohstoffe',frontReport()+Object.entries(stock).map(([k,v])=>'<p><b>'+k+': '+v+'</b> <button data-buy="'+k+'">+20 · 60 Geld</button> <button data-sell="'+k+'">−20 · 40 Geld</button></p>').join('')+'<p>Industrieproduktion: '+production+'</p><button data-prod="Stahl">Stahl produzieren</button> <button data-prod="Öl">Öl fördern</button><p>Stahlproduktion benötigt Eisen und Energie. Panzer benötigen Stahl beim Bau und Öl pro Runde.</p>')}
 $('economy').onclick=economy;
 $('modal').addEventListener('click',e=>{let b=e.target.dataset.buy,s=e.target.dataset.sell,p=e.target.dataset.prod;if(b&&Object.hasOwn(stock,b)){if(cash<60)return notice('Nicht genug Geld');cash-=60;stock[b]+=20}else if(s&&Object.hasOwn(stock,s)){if(stock[s]<20)return notice('Nicht genug Rohstoffe');stock[s]-=20;cash+=40}else if(p){production=p}else return;save();economy()});
 const seaRoutes=[{id:'east',name:'Veyra – Marovia',nation:'Marovia',from:[58,0],to:[147,-18],resource:'Eisen',amount:18,required:0,cost:350},{id:'south',name:'Veyra – Avarin',nation:'Avarin',from:[0,58],to:[-35,149],resource:'Holz',amount:24,required:0,cost:350},{id:'nymara',name:'Veyra – Nymara',nation:'Nymara',from:[58,0],to:[245,41],via:[[90,64],[218,64]],resource:'Holz',amount:20,required:1,cost:450},{id:'qereth',name:'Veyra – Qereth',nation:'Qereth',from:[0,58],to:[-96,240],via:[[-114,105],[-120,230]],resource:'Öl',amount:18,required:2,cost:550}];
@@ -1281,29 +1376,255 @@ function patrolFuel(){return jointUnits().filter(u=>(u.type==='Flugzeug'||u.type
 function commandUnit(u){let key=String(u.id);return commandState.units[key]||=( {readiness:100,stance:'Bereit'} )}
 function initCommand(){for(let k of ['units','conflicts'])if(!commandState[k]||typeof commandState[k]!=='object')commandState[k]={};for(let k of ['missions','history'])if(!Array.isArray(commandState[k]))commandState[k]=[];commandState.next=Math.max(1,Number(commandState.next)||1,...commandState.missions.map(m=>m.id+1));for(let u of jointUnits())commandUnit(u)}
 initCommand();
-function initTerritories(){if(!commandState.regions||typeof commandState.regions!=='object')commandState.regions={};for(let n of Object.keys(foreignProfiles)){commandState.regions[n]={influence:0,administered:false,...commandState.regions[n]}}}
+const districtIds=[0,1,2], objectives=new Map();
+const districtCount=r=>Math.min(3,Math.floor(r.influence/25));
+const responseDelay=n=>foreignState.countries[n].security>=60?3:4;
+function initTerritories(){
+ if(!commandState.regions||typeof commandState.regions!=='object')commandState.regions={};
+ for(const n of Object.keys(foreignProfiles)){
+  const r=commandState.regions[n]={influence:0,administered:false,...commandState.regions[n]};
+  if(!free)continue;
+  // Old saves have only influence. Fill missing sites in a stable order and
+  // keep the order of capture so a retreat always returns the latest site.
+  if(!commandState.conflicts[n]?.active){territoryRelease(n);continue}
+  r.influence=cmdClamp(Number(r.influence)||0);
+  r.administered=!!r.administered&&r.influence>=75;
+  const prior=Array.isArray(r.held)?r.held.filter(i=>districtIds.includes(i)):[];
+  r.held=[...new Set([...prior,...districtIds])].slice(0,districtCount(r));
+  if(!r.held.length)delete r.responseTurn;
+  else if(!Number.isInteger(r.responseTurn))r.responseTurn=turn+responseDelay(n)
+ }
+}
 initTerritories();
-function regionStatus(n){let r=commandState.regions[n];if(!r)return 'Heimatgebiet';return r.administered?'Vorläufige Verwaltung Veyra':r.influence>0?'Umkämpfte Zone · '+r.influence+'/100':'Verwaltung '+n}
-function territoryResult(n,win){let r=commandState.regions[n];if(!r)return;r.influence=cmdClamp(r.influence+(win?25:-15));if(r.influence<75&&r.administered){r.administered=false;commandLog(n+': Vorläufige Gebietsverwaltung verloren.')} }
-function territoryAdmin(n){let r=commandState.regions[n],c=commandState.conflicts[n];if(!r||!c?.active||c.ceasefire!==null||r.influence<75||r.administered)return 'Gebietsverwaltung noch nicht verfügbar';if(cash<150)return 'Nicht genug Geld';cash-=150;r.administered=true;commandLog(n+': Vorläufige Verwaltung einer umkämpften Zone freigegeben.');return ''}
-function territoryRelease(n){let r=commandState.regions[n];if(!r)return;r.influence=0;r.administered=false}
-function territoryRound(){for(let [n,r] of Object.entries(commandState.regions)){if(!commandState.conflicts[n]?.active){territoryRelease(n);continue}if(r.administered){if(cash>=20)cash-=20;else{r.administered=false;commandLog(n+': Verwaltung wegen fehlender Mittel beendet.')}}}}
+function objective(n){
+ const held=heldDistricts(n),requested=objectives.get(n);
+ return districtIds.includes(requested)&&!held.includes(requested)?requested:districtIds.find(i=>!held.includes(i))??null
+}
+function targetTitle(n,id){
+ return id===null?'Front sichern':districts[n][id]?.name||'Grenzbezirk'
+}
+function regionStatus(n){
+ const r=commandState.regions[n];if(!r)return 'Heimatgebiet';
+ if(free&&commandState.conflicts[n]?.active)return heldDistricts(n).length+'/3 Bezirke unter Veyra · '+r.influence+'/100 Einfluss';
+ return r.administered?'Vorläufige Verwaltung Veyra':r.influence>0?'Umkämpfte Zone · '+r.influence+'/100':'Verwaltung '+n
+}
+function territoryResult(n,win,id,counter=false){
+ const r=commandState.regions[n];if(!r||free&&!commandState.conflicts[n]?.active)return;
+ r.influence=cmdClamp(r.influence+(win?25:counter?-25:-15));
+ if(free){
+  const held=r.held||=[],count=districtCount(r);
+  if(count>held.length){
+   if(!districtIds.includes(id)||held.includes(id))id=objective(n);
+   held.push(id);objectives.delete(n);
+   commandLog(n+' · '+targetTitle(n,id)+' erobert. '+regionStatus(n)+'.')
+  }
+  if(count<held.length){
+   const lost=held.pop();
+   commandLog(n+' hat '+targetTitle(n,lost)+' zurückerobert. '+regionStatus(n)+'.')
+  }
+  if(!held.length)delete r.responseTurn;
+  else if(win||counter||r.responseTurn<=turn)r.responseTurn=turn+responseDelay(n)
+ }
+ if(r.influence<75&&r.administered){r.administered=false;commandLog(n+': Vorläufige Gebietsverwaltung verloren.')}
+}
+function territoryAdmin(n){
+ const r=commandState.regions[n],c=commandState.conflicts[n];
+ if(!r||!c?.active||c.ceasefire!==null||r.influence<75||r.administered)return 'Gebietsverwaltung noch nicht verfügbar';
+ if(cash<150)return 'Nicht genug Geld';
+ cash-=150;r.administered=true;commandLog(n+': Vorläufige Verwaltung eingerichtet · −150 Geld.');return ''
+}
+function territoryRelease(n){
+ const r=commandState.regions[n];if(!r)return;
+ r.influence=0;r.administered=false;
+ if(free){delete r.held;delete r.responseTurn;objectives.delete(n)}
+}
+function districtYield(n,i){
+ return [{key:'Geld',amount:12},{key:foreignProfiles[n][1],amount:4},{key:'Nahrung',amount:6}][i]
+}
+function yieldText(n,i){const a=districtYield(n,i);return '+'+a.amount+' '+a.key}
+function frontPressure(n){
+ const r=commandState.regions[n],c=commandState.conflicts[n];
+ if(!heldDistricts(n).length)return '';
+ if(c.ceasefire!==null)return 'Waffenruhe beantragt · Lieferungen und Gegenstösse pausieren.';
+ return 'Gegenstoss ab Runde '+r.responseTurn+' möglich · ein Sieg verschiebt ihn.'
+}
+function counterMove(n,r,c){
+ if(!r.held?.length||turn<r.responseTurn||c.treasury<45||c.reserve<8||c.security<40)return;
+ c.treasury-=45;c.reserve-=8;
+ const conflict=commandState.conflicts[n];
+ conflict.score=cmdClamp(conflict.score-5,-100,100);
+ territoryResult(n,false,null,true);
+ commandLog(n+' startet einen Gegenstoss · −25 Einfluss.');
+ foreignNews(n,'Gegenstoss für 45 Geld und 8 Waren. '+regionStatus(n)+'.')
+}
+// A single ledger is settled after military orders. Goods come from actual
+// national reserves, taxes from the treasury. Nothing can be paid twice.
+function settleFront(n,r,c,paused){
+ const delta={},post=(key,v)=>{if(v)delta[key]=(delta[key]||0)+v};
+ if(r.administered){
+  if(cash>=20){cash-=20;post('Geld',-20)}
+  else{r.administered=false;commandLog(n+': Verwaltung wegen fehlender Mittel beendet.')}
+ }
+ if(!paused){
+  const take=(key,amount)=>{
+   const from=key==='Geld'?'treasury':'reserve',v=Math.min(amount,Math.max(0,Math.floor(c[from])));
+   c[from]-=v;
+   if(key==='Geld')cash+=v;
+   else if(key==='Nahrung')food+=v;
+   else stock[key]+=v;
+   post(key,v)
+  };
+  for(const id of heldDistricts(n)){const y=districtYield(n,id);take(y.key,y.amount)}
+  if(r.administered)take('Geld',35)
+ }
+ return delta
+}
+function territoryRound(){
+ if(free){
+  if(commandState.frontRound===turn)return;
+  commandState.frontRound=turn;commandState.frontLedger={}
+ }
+ for(const n of Object.keys(foreignProfiles)){
+  const r=commandState.regions[n],conflict=commandState.conflicts[n];
+  if(!conflict?.active){territoryRelease(n);continue}
+  if(!free){
+   if(r.administered){if(cash>=20)cash-=20;else{r.administered=false;commandLog(n+': Verwaltung wegen fehlender Mittel beendet.')}}
+   continue
+  }
+  const c=foreignState.countries[n],paused=conflict.ceasefire!==null;
+  if(!paused)counterMove(n,r,c);
+  if(r.held?.length)commandState.frontLedger[n]=settleFront(n,r,c,paused)
+ }
+}
+
 function territoryPanel(n){let r=commandState.regions[n];return '<details open><summary>Gebietskontrolle</summary><p>'+regionStatus(n)+'<br>Einfluss in der umkämpften Zone: '+r.influence+'/100</p>'+ (r.administered?'<button data-territory-release="1">Verwaltung freiwillig aufgeben</button>':'<button data-territory-admin="1" '+(r.influence<75||!commandState.conflicts[n]?.active||commandState.conflicts[n]?.ceasefire!==null?'disabled':'')+'>Vorläufige Verwaltung · 150 Geld</button>')+'<p><small>Unterhalt: 20 Geld pro Runde. Keine Annexion der Nation. Bei Waffenstillstand endet die vorläufige Verwaltung.</small></p></details>'}
 function commandLog(msg){commandState.history.push({turn,msg});commandState.history=commandState.history.slice(-40)}
 function commandBusy(id){return !!campaign?.squads.some(f=>f.id===id)||commandState.missions.some(m=>m.ids.includes(id))}
 function declareConflict(n){if(!Object.hasOwn(foreignProfiles,n))return 'Unbekannte Nation';if(commandState.conflicts[n]?.active)return 'Konflikt bereits aktiv';if(treatyActive(n,'peace')||treatyActive(n,'alliance')||treatyActive(n,'trade'))return 'Bestehende Verträge müssen zuerst ausdrücklich beendet werden';if(relations[n]>=45)return 'Konflikt nur bei Beziehung unter 45 möglich';commandState.conflicts[n]={active:true,since:turn,score:0,ceasefire:null};relations[n]=Math.max(0,relations[n]-15);for(let p of foreignState.proposals)if(p.n===n&&['waiting','ready'].includes(p.status))p.status='declined';commandLog('Konflikt mit '+n+' durch Veyra freigegeben.');foreignNews(n,'Konfliktstatus mit Veyra aktiviert.');return ''}
 function ceasefireRequest(n){let c=commandState.conflicts[n];if(!c?.active)return 'Kein aktiver Konflikt';if(commandState.missions.some(m=>m.n===n))return 'Laufenden Einsatz zuerst beenden';if(c.ceasefire!==null)return 'Anfrage bereits gestellt';c.ceasefire=turn+1;commandLog('Waffenstillstand mit '+n+' angefragt.');return ''}
 function ceasefireAccept(n){let c=commandState.conflicts[n];if(!c?.active||c.ceasefire===null||turn<c.ceasefire)return 'Noch kein bestätigtes Angebot';if(commandState.missions.some(m=>m.n===n))return 'Laufender Einsatz';c.active=false;c.ceasefire=null;territoryRelease(n);relations[n]=Math.max(35,relations[n]);commandLog('Waffenstillstand mit '+n+' bestätigt.');foreignNews(n,'Waffenstillstand mit Veyra vereinbart.');return ''}
-function commandQuote(ids){if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)return null;let list=ids.map(jointUnit);if(list.some(u=>!u||!commandTypes[u.type]||commandBusy(u.id)||commandUnit(u).readiness<30))return null;return list.reduce((q,u)=>{let t=commandTypes[u.type];q.food+=t.food;q.oil+=t.oil;q.power+=t.power*commandUnit(u).readiness/100;return q},{food:0,oil:0,power:0})}
-function authorizeMission(n,ids){let c=commandState.conflicts[n];if(!c?.active||c.ceasefire!==null)return 'Aktiver Konflikt ohne Waffenstillstandsanfrage erforderlich';if(commandState.missions.some(m=>m.n===n)||commandState.missions.length>=3)return 'Einsatzlimit erreicht';let q=commandQuote(ids);if(!q)return 'Keine verfügbaren Einheiten ausgewählt';if(!ids.some(id=>id<1000000))return 'Für Gebietseinfluss mindestens eine Bodeneinheit auswählen';if(food<q.food||stock.Öl<q.oil)return 'Versorgung unzureichend';food-=q.food;stock.Öl-=q.oil;commandState.missions.push({id:commandState.next++,n,ids:[...ids],due:turn+1,power:q.power});commandLog('Einsatz gegen '+n+' freigegeben. Versorgung: '+q.food+' Nahrung, '+q.oil+' Öl.');return ''}
+function commandQuote(ids){if(!Array.isArray(ids)||!ids.length||ids.some(i=>!Number.isSafeInteger(i))||new Set(ids).size!==ids.length)return null;let list=ids.map(jointUnit);if(list.some(u=>!u||!commandTypes[u.type]||commandBusy(u.id)||commandUnit(u).readiness<30))return null;return list.reduce((q,u)=>{let t=commandTypes[u.type];q.food+=t.food;q.oil+=t.oil;q.power+=t.power*commandUnit(u).readiness/100;return q},{food:0,oil:0,power:0})}
+function enemyResistance(enemy){return 25+enemy.security*.6+enemy.industry*.15}
+function authorizeMission(n,ids,district=free?objective(n):null){let c=commandState.conflicts[n];if(!c?.active||c.ceasefire!==null)return 'Aktiver Konflikt ohne Waffenstillstandsanfrage erforderlich';if(commandState.missions.some(m=>m.n===n)||commandState.missions.length>=3)return 'Einsatzlimit erreicht';if(free&&!(district===null&&heldDistricts(n).length===3||districtIds.includes(district)&&!heldDistricts(n).includes(district)))return 'Ungültiger Zielbezirk';
+const q=commandQuote(ids);if(!q)return 'Keine verfügbaren Einheiten ausgewählt';if(!ids.some(id=>id<1000000))return 'Für Gebietseinfluss mindestens eine Bodeneinheit auswählen';if(food<q.food||stock.Öl<q.oil)return 'Versorgung unzureichend';food-=q.food;stock.Öl-=q.oil;commandState.missions.push({id:commandState.next++,n,ids:[...ids],due:turn+1,power:q.power,...(free?{district}:{})});commandLog('Einsatz gegen '+n+(free?' · '+targetTitle(n,district):'')+' freigegeben. Versorgung: '+q.food+' Nahrung, '+q.oil+' Öl.');return ''}
 function cancelMission(id){let m=commandState.missions.find(m=>m.id===Number(id));if(!m)return 'Einsatz nicht gefunden';commandState.missions=commandState.missions.filter(x=>x!==m);commandLog('Einsatz gegen '+m.n+' zurückgezogen. Reservierte Versorgung nicht erstattet.');return ''}
 function setCommandStance(id){let u=jointUnit(id);if(!u||commandBusy(u.id))return 'Einheit nicht verfügbar';let a=commandUnit(u);a.stance=a.stance==='Verteidigung'?'Bereit':'Verteidigung';return ''}
-function commandRound(){if(commandState.lastRound===turn)return;commandState.lastRound=turn;let used=new Set([...commandState.missions.flatMap(m=>m.ids),...(campaign?.squads.map(f=>f.id)||[])]);for(let m of commandState.missions.filter(m=>m.due<=turn)){let c=commandState.conflicts[m.n],enemy=foreignState.countries[m.n];if(!c?.active||!enemy){commandLog('Einsatz gegen '+m.n+' ohne Ergebnis beendet.');continue}let resistance=25+enemy.security*.6+enemy.industry*.15;let win=m.power>=resistance;c.score=cmdClamp(c.score+(win?10:-5),-100,100);territoryResult(m.n,win);for(let id of m.ids){let u=jointUnit(id);if(u){let a=commandUnit(u);a.readiness=cmdClamp(a.readiness-(win?12:24));a.stance='Bereit'}}commandLog(m.n+': '+(win?'Strategischer Vorteil':'Einsatz ohne strategischen Vorteil')+' · Konfliktwertung '+c.score+'.');foreignNews(m.n,'Simulierter Einsatz abgeschlossen. '+regionStatus(m.n)+'.')}
+function commandRound(){if(commandState.lastRound===turn)return;commandState.lastRound=turn;let used=new Set([...commandState.missions.flatMap(m=>m.ids),...(campaign?.squads.map(f=>f.id)||[])]);for(let m of commandState.missions.filter(m=>m.due<=turn)){let c=commandState.conflicts[m.n],enemy=foreignState.countries[m.n];if(!c?.active||!enemy){commandLog('Einsatz gegen '+m.n+' ohne Ergebnis beendet.');continue}let resistance=enemyResistance(enemy);let win=m.power>=resistance;c.score=cmdClamp(c.score+(win?10:-5),-100,100);territoryResult(m.n,win,m.district);for(let id of m.ids){let u=jointUnit(id);if(u){let a=commandUnit(u);a.readiness=cmdClamp(a.readiness-(win?12:24));a.stance='Bereit'}}commandLog(m.n+': '+(win?'Strategischer Vorteil':'Einsatz ohne strategischen Vorteil')+' · Konfliktwertung '+c.score+'.');foreignNews(m.n,'Simulierter Einsatz abgeschlossen. '+regionStatus(m.n)+'.')}
 commandState.missions=commandState.missions.filter(m=>m.due>turn);for(let u of jointUnits()){let a=commandUnit(u);if(!used.has(u.id)){let patrolling=defence.patrol&&(u.type==='Flugzeug'||u.type==='Schiff')&&a.readiness>=30;a.readiness=cmdClamp(a.readiness+(food>0?(patrolling?-3:a.stance==='Verteidigung'?5:8):-4))}}}
 let commandCountry='Solkar';
-function commandMenu(){let names=Object.keys(foreignProfiles);let n=commandCountry,c=commandState.conflicts[n],active=!!c?.active;let list=jointUnits().map(u=>{let a=commandUnit(u),busy=commandBusy(u.id),t=commandTypes[u.type];return '<p><label><input type="checkbox" data-command-unit="'+u.id+'" '+(busy||a.readiness<30?'disabled':'')+'> '+unitTitle(u)+'</label> · Zustand '+a.readiness+'/100 · '+(busy?'Im Einsatz':a.stance)+'<br><small>Versorgung pro Einsatz: '+t.food+' Nahrung / '+t.oil+' Öl</small> <button data-stance="'+u.id+'" '+(busy?'disabled':'')+'>Stellung wechseln</button></p>'}).join('');modal('Strategische Einsatzleitung','<p>Heer, Luftwaffe und Marine · Kräfte an der Heimatfront sind gebunden.</p><details open><summary>Konfliktstatus</summary><p><select id="commandNation">'+names.map(k=>'<option '+(k===n?'selected':'')+'>'+k+'</option>').join('')+'</select><br>Beziehung '+relations[n]+'/100 · '+(active?'Konflikt aktiv · Wertung '+c.score:'Kein Konflikt')+'</p>'+(!active?'<p><button data-declare-conflict="1">Konflikt ausdrücklich freigeben</button></p><small>Nur unter Beziehung 45 und ohne aktive Verträge.</small>':c.ceasefire===null?'<button data-ceasefire="request">Waffenstillstand anfragen</button>':'<p>Waffenstillstand '+(turn>=c.ceasefire?'zur Bestätigung bereit.':'Antwort in Runde '+c.ceasefire)+'</p><button data-ceasefire="accept" '+(turn<c.ceasefire?'disabled':'')+'>Waffenstillstand bestätigen</button>')+'</details>'+territoryPanel(n)+'<details open><summary>Einheiten und Einsatzfreigabe</summary>'+list+'<p id="estimate">Einheiten für eine Prognose auswählen.</p><p><button data-authorize-mission="1" '+(!active||c.ceasefire!==null?'disabled':'')+'>Ausgewählte Einheiten zum gemeinsamen Einsatz freigeben</button></p><small>Versorgung wird bei Freigabe abgezogen. Für Gebietseinfluss ist mindestens eine Bodeneinheit nötig. Luft- und Seeeinheiten unterstützen den abstrakten Einsatz. Laufende Einsätze werden als animierte farbige Symbole in 3D angezeigt.</small></details><details open><summary>Laufende Einsätze ('+commandState.missions.length+')</summary>'+commandState.missions.map(m=>'<p>'+m.n+' · '+m.ids.length+' Einheiten · Runde '+m.due+' <button data-focus-operation="'+m.n+'">3D-Region zeigen</button> <button data-cancel-mission="'+m.id+'">Zurückziehen</button></p>').join('')+'</details><details><summary>Einsatzprotokoll</summary>'+commandState.history.slice(-12).reverse().map(h=>'<p>Runde '+h.turn+' · '+h.msg+'</p>').join('')+'</details>');let select=$('commandNation');if(select)select.onchange=()=>{commandCountry=select.value;commandMenu()}}
+function fieldOrder(n){return commandState.missions.find(m=>m.n===n)}
+function missionDistrict(m){
+ return m.district===undefined?objective(m.n):m.district
+}
+function focusDistrict(n){
+ const m=fieldOrder(n);
+ return m?missionDistrict(m):objective(n)
+}
+function frontSummary(n){
+ const r=commandState.regions[n],held=heldDistricts(n);
+ return `<div class="frontMeter"><b>${held.length} / 3 Bezirke</b><span>${r.influence} / 100 Einfluss</span></div>
+  <div class="frontBar"><i style="width:${r.influence}%"></i></div>`
+}
+function frontList(n){
+ const held=heldDistricts(n),focus=focusDistrict(n),locked=fieldOrder(n)||commandState.conflicts[n]?.ceasefire!=null;
+ return `<div class="frontChoices">${districtIds.map(i=>{
+  const ours=held.includes(i),selected=i===focus;
+  return `<button data-district="${i}" aria-pressed="${selected}" class="${ours?'taken':''}" ${ours||locked?'disabled':''}><i>${i+1}</i><b>${targetTitle(n,i)}</b><span>${ours?'Veyra':selected?fieldOrder(n)?'Einsatz':'Ziel':''}</span><strong>${yieldText(n,i)}</strong></button>`
+ }).join('')}</div>`
+}
+function ledgerText(n){
+ if(commandState.frontRound!==turn)return '';
+ const delta=commandState.frontLedger?.[n];if(!delta)return '';
+ return Object.entries(delta).map(([k,v])=>sign(v)+' '+k).join(' · ')||'Kein Ertrag'
+}
+function frontReport(){
+ if(!free)return '';
+ const names=Object.keys(foreignProfiles).filter(n=>commandState.conflicts[n]?.active||ledgerText(n));
+ if(!names.length)return '';
+ return '<h3>Front und Versorgung</h3>'+names.map(n=>{
+  const active=commandState.conflicts[n]?.active,held=heldDistricts(n);
+  return `<div class="frontBox"><div class="eyebrow">${n} · ${active?held.length+' / 3 Bezirke':'Zurückgegeben'}</div>
+   ${held.length?'<b>'+held.map(i=>targetTitle(n,i)).join(' · ')+'</b><br>':''}
+   ${ledgerText(n)?'<span class="frontGain">Runde '+turn+' · '+ledgerText(n)+'</span><br>':''}
+   ${active?'<small>'+frontPressure(n)+'</small><br>':''}
+   <button data-front-map="${n}">Bezirke ansehen</button> <button data-front-order="${n}">Einsatzleitung</button></div>`
+ }).join('')
+}
+function frontGuide(){
+ return `<details><summary>Gebiete, Nachschub und Rückzug</summary>
+  <p>Jeder Sieg bringt 25 Einfluss. Bei 25, 50 und 75 eroberst du jeweils den gewählten Bezirk. 100 Einfluss sichert die Front ab. Ein verlorener Einsatz kostet 15 Einfluss. Unterhalb einer Schwelle geht der zuletzt eroberte Bezirk zurück.</p>
+  <p>Die gelben Flächen gehören zur Kontrollzone Veyras. Die gestrichelte Staatsgrenze bleibt bestehen. Hauptstadt und Baurechte wechseln nicht. Auf den anderen Inseln sind die Ziele Küstenbezirke.</p>
+  <p>Pro Runde erhältst du Geld aus der Staatskasse oder Güter aus der Warenreserve des Landes, höchstens die angezeigten Mengen. Ab 75 Einfluss kannst du für 150 Geld eine Verwaltung einrichten. Sie kostet 20 pro Runde und bringt bis zu 35 Geld zusätzlich.</p>
+  <p>Nach einem Sieg bleiben drei Runden bis zum möglichen Gegenstoss, bei Sicherheit unter 60 vier. Der Gegner benötigt mindestens 40 Sicherheit, 8 Waren und 45 Geld. Ein Gegenstoss kostet dich 25 Einfluss. Ein erfolgreicher Einsatz in der Fälligkeitsrunde kommt ihm zuvor.</p>
+  <p>Nach einer Waffenstillstandsanfrage ruhen Gegenstösse und Erträge. Verwaltungskosten fallen bis zur Bestätigung weiter an. Ein bestätigter Waffenstillstand oder ein freiwilliger Abzug gibt alle Bezirke zurück.</p></details>`
+}
+function frontEstimate(){
+ const n=commandCountry,enemy=foreignState.countries[n],ids=Array.from($('modalBody').querySelectorAll('[data-command-unit]:checked'),e=>+e.dataset.commandUnit);
+ const estimate=$('estimate'),button=$('sendOrder');if(!estimate||!button)return;
+ const q=commandQuote(ids),resistance=enemyResistance(enemy),ground=ids.some(i=>i<1000000);
+ const reason=!q?'Einheiten auswählen':!ground?'Bodeneinheit erforderlich':q.food>food||q.oil>stock.Öl?'Versorgung unzureichend':'';
+ estimate.innerHTML=q?`<b class="${q.power>=resistance?'good':'bad'}">Stärke ${q.power.toFixed(1)} · Widerstand ${resistance.toFixed(1)}</b><br>${q.food} Nahrung · ${q.oil} Öl · ${reason||'Gegner kann sich noch verstärken.'}`:'Widerstand aktuell '+resistance.toFixed(1)+' · Einheiten für Prognose auswählen.';
+ button.disabled=!!reason;button.textContent='Einsatz freigeben · '+targetTitle(n,objective(n))
+}
+function changeTarget(n,id){
+ if(!districtIds.includes(id)||heldDistricts(n).includes(id)||fieldOrder(n)||commandState.conflicts[n]?.ceasefire!=null)return false;
+ objectives.set(n,id);return true
+}
+function frontMenu(){
+ const n=commandCountry,c=commandState.conflicts[n],active=!!c?.active,r=commandState.regions[n],pending=active&&c.ceasefire!==null;
+ const canSend=active&&!pending&&!fieldOrder(n)&&commandState.missions.length<3;
+ const rows=jointUnits().map(u=>{
+  const a=commandUnit(u),busy=commandBusy(u.id),t=commandTypes[u.type];
+  return `<div class="forceRow"><label><input type="checkbox" data-command-unit="${u.id}" ${busy||a.readiness<30||!canSend?'disabled':''}> ${unitTitle(u)} · ${a.readiness}%<small>${t.food} Nahrung · ${t.oil} Öl</small></label><button data-stance="${u.id}" title="Stellung wechseln" ${busy?'disabled':''}>${busy?'Im Einsatz':a.stance+' ⇄'}</button></div>`
+ }).join('');
+ const orders=commandState.missions.map(m=>`<div class="frontBox"><b>${m.n} · ${targetTitle(m.n,missionDistrict(m))}</b><br>${m.ids.length} Einheiten · Auswertung in Runde ${m.due}<br>
+  <button data-front-map="${m.n}">Auf Karte</button> <button data-focus-operation="${m.n}">3D-Region</button> <button data-cancel-mission="${m.id}">Zurückziehen</button></div>`).join('');
+ const blocked=relations[n]>=45||['trade','alliance','peace'].some(k=>treatyActive(n,k));
+ modal('Strategische Einsatzleitung',`
+  ${drill?'<p class="training">Übung · Du spielst ohne Speicherung.</p>':''}
+  <div class="row"><select id="commandNation" aria-label="Land">${Object.keys(foreignProfiles).map(k=>'<option '+(k===n?'selected':'')+'>'+k+'</option>').join('')}</select><button data-front-map="${n}">Bezirkskarte ↗</button></div>
+  <div class="frontStatus">Beziehung ${relations[n]}/100 · ${active?'Konflikt aktiv · Wertung '+c.score:'Kein Konflikt'}</div>
+  ${active?'':`<button data-declare-conflict="1" ${blocked?'disabled':''}>Konflikt ausdrücklich freigeben</button><p><small>Nur bei Beziehung unter 45 und ohne Verträge. Die Freigabe senkt die Beziehung um 15.</small></p>`}
+  ${orders?orders+'<button class="primary" data-front-next="1">Runde beenden →</button>':''}
+  <div class="frontBox">
+   ${frontSummary(n)}
+   <div id="frontOptions">${frontList(n)}</div>
+   <small>${r.influence>=75?'Alle Bezirke besetzt. Weitere Siege sichern die Front.':'Wähle einen Bezirk als Ziel. Ein Sieg bringt 25 Einfluss.'} Erträge pro Runde hängen von den Vorräten ab.</small>
+   ${frontPressure(n)?'<div class="frontAlert">'+frontPressure(n)+'</div>':''}
+   ${ledgerText(n)?'<div class="frontGain">Bilanz R'+turn+' · '+ledgerText(n)+'</div>':''}
+  </div>
+  ${active&&r.influence>=75?`<p>${r.administered?'<b>Verwaltung aktiv</b>':`<button data-territory-admin="1" ${pending||cash<150?'disabled':''}>Verwaltung einrichten · 150 Geld</button>`}<br><small>Je Runde bis zu 35 Geld zusätzlich, abzüglich 20 Unterhalt.</small></p>`:''}
+  <details ${canSend?'open':''}><summary>Einheiten und Einsatzfreigabe</summary>
+   ${canSend?'<button data-mark-all="1">Alle verfügbaren auswählen</button>':''}
+   ${rows}
+   ${canSend?'<div class="frontBox"><div id="estimate" aria-live="polite"></div><button class="primary" id="sendOrder" data-authorize-mission="1" disabled>Einsatz freigeben</button><small>Mindestens eine Bodeneinheit. Nahrung und Öl werden sofort verbraucht, auch bei Rückzug.</small></div>':'<small>Ein Auftrag pro Land, maximal drei gleichzeitig. Laufende Aufträge binden die gewählten Einheiten.</small>'}
+  </details>
+  ${active?`<div>${pending?`<button data-ceasefire="accept" ${turn<c.ceasefire?'disabled':''}>${turn<c.ceasefire?'Antwort in Runde '+c.ceasefire:'Waffenstillstand bestätigen'}</button>`:`<button data-ceasefire="request" ${fieldOrder(n)?'disabled':''}>Waffenstillstand anfragen</button>`}
+   ${r.influence>0?`<button data-front-withdraw="1" ${fieldOrder(n)?'disabled':''}>Gebiete aufgeben …</button>`:''}<p><small>Bei Bestätigung gehen alle Bezirke zurück.</small></p></div>`:''}
+  ${frontGuide()}<details><summary>Einsatzprotokoll</summary>${commandState.history.slice(-12).reverse().map(h=>'<p>Runde '+h.turn+' · '+h.msg+'</p>').join('')}</details>`);
+ $('commandNation').onchange=()=>{commandCountry=$('commandNation').value;frontMenu();$('article').scrollTop=0};
+ if(canSend)frontEstimate()
+}
+$('modal').addEventListener('click',e=>{
+ if(!free)return;
+ const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.frontMap)return openAtlas(d.frontMap,true);
+ if(d.frontOrder){commandCountry=d.frontOrder;return frontMenu()}
+ if(d.frontNext){hideModal();return advance()}
+ if(d.frontWithdraw)return modal('Alle Bezirke zurückgeben?',`<p>Du gibst in ${commandCountry} alle Bezirke, den gesamten Einfluss und die Verwaltung auf. Der Konflikt bleibt aktiv.</p><button data-territory-release="1">Abzug bestätigen</button> <button data-front-order="${commandCountry}">Abbrechen</button>`);
+ if(d.district!==undefined&&changeTarget(commandCountry,+d.district)){
+  $('frontOptions').innerHTML=frontList(commandCountry);frontEstimate()
+ }
+ if(d.markAll){
+  const boxes=[...$('modalBody').querySelectorAll('[data-command-unit]:enabled')],check=boxes.some(b=>!b.checked);
+  boxes.forEach(b=>b.checked=check);e.target.textContent=check?'Auswahl aufheben':'Alle verfügbaren auswählen';frontEstimate()
+ }
+});
+
+
+function commandMenu(){if(free)return frontMenu();let names=Object.keys(foreignProfiles);let n=commandCountry,c=commandState.conflicts[n],active=!!c?.active;let list=jointUnits().map(u=>{let a=commandUnit(u),busy=commandBusy(u.id),t=commandTypes[u.type];return '<p><label><input type="checkbox" data-command-unit="'+u.id+'" '+(busy||a.readiness<30?'disabled':'')+'> '+unitTitle(u)+'</label> · Zustand '+a.readiness+'/100 · '+(busy?'Im Einsatz':a.stance)+'<br><small>Versorgung pro Einsatz: '+t.food+' Nahrung / '+t.oil+' Öl</small> <button data-stance="'+u.id+'" '+(busy?'disabled':'')+'>Stellung wechseln</button></p>'}).join('');modal('Strategische Einsatzleitung','<p>Heer, Luftwaffe und Marine · Kräfte an der Heimatfront sind gebunden.</p><details open><summary>Konfliktstatus</summary><p><select id="commandNation">'+names.map(k=>'<option '+(k===n?'selected':'')+'>'+k+'</option>').join('')+'</select><br>Beziehung '+relations[n]+'/100 · '+(active?'Konflikt aktiv · Wertung '+c.score:'Kein Konflikt')+'</p>'+(!active?'<p><button data-declare-conflict="1">Konflikt ausdrücklich freigeben</button></p><small>Nur unter Beziehung 45 und ohne aktive Verträge.</small>':c.ceasefire===null?'<button data-ceasefire="request">Waffenstillstand anfragen</button>':'<p>Waffenstillstand '+(turn>=c.ceasefire?'zur Bestätigung bereit.':'Antwort in Runde '+c.ceasefire)+'</p><button data-ceasefire="accept" '+(turn<c.ceasefire?'disabled':'')+'>Waffenstillstand bestätigen</button>')+'</details>'+territoryPanel(n)+'<details open><summary>Einheiten und Einsatzfreigabe</summary>'+list+'<p id="estimate">Einheiten für eine Prognose auswählen.</p><p><button data-authorize-mission="1" '+(!active||c.ceasefire!==null?'disabled':'')+'>Ausgewählte Einheiten zum gemeinsamen Einsatz freigeben</button></p><small>Versorgung wird bei Freigabe abgezogen. Für Gebietseinfluss ist mindestens eine Bodeneinheit nötig. Luft- und Seeeinheiten unterstützen den abstrakten Einsatz. Laufende Einsätze werden als animierte farbige Symbole in 3D angezeigt.</small></details><details open><summary>Laufende Einsätze ('+commandState.missions.length+')</summary>'+commandState.missions.map(m=>'<p>'+m.n+' · '+m.ids.length+' Einheiten · Runde '+m.due+' <button data-focus-operation="'+m.n+'">3D-Region zeigen</button> <button data-cancel-mission="'+m.id+'">Zurückziehen</button></p>').join('')+'</details><details><summary>Einsatzprotokoll</summary>'+commandState.history.slice(-12).reverse().map(h=>'<p>Runde '+h.turn+' · '+h.msg+'</p>').join('')+'</details>');let select=$('commandNation');if(select)select.onchange=()=>{commandCountry=select.value;commandMenu()}}
 $('operations').onclick=commandMenu;
-$('modal').addEventListener('click',e=>{let d=e.target.dataset,err;if(d.declareConflict){err=declareConflict(commandCountry)}else if(d.ceasefire){err=d.ceasefire==='request'?ceasefireRequest(commandCountry):ceasefireAccept(commandCountry)}else if(d.authorizeMission){let ids=Array.from(document.querySelectorAll('#modalBody input[data-command-unit]:checked')).map(i=>Number(i.dataset.commandUnit));err=authorizeMission(commandCountry,ids)}else if(d.cancelMission)err=cancelMission(d.cancelMission);else if(d.stance)err=setCommandStance(d.stance);else if(d.territoryAdmin)err=territoryAdmin(commandCountry);else if(d.territoryRelease){territoryRelease(commandCountry);commandLog(commandCountry+': Verwaltung und Einfluss freiwillig aufgegeben.')}else return;if(err)return notice(err);save();commandMenu()});
+$('modal').addEventListener('click',e=>{let d=e.target.dataset,err;if(d.declareConflict){err=declareConflict(commandCountry)}else if(d.ceasefire){err=d.ceasefire==='request'?ceasefireRequest(commandCountry):ceasefireAccept(commandCountry)}else if(d.authorizeMission){let ids=Array.from(document.querySelectorAll('#modalBody input[data-command-unit]:checked')).map(i=>Number(i.dataset.commandUnit));err=authorizeMission(commandCountry,ids)}else if(d.cancelMission)err=cancelMission(d.cancelMission);else if(d.stance)err=setCommandStance(d.stance);else if(d.territoryAdmin)err=territoryAdmin(commandCountry);else if(d.territoryRelease){if(free&&fieldOrder(commandCountry))return notice('Einsatz zuerst beenden');territoryRelease(commandCountry);commandLog(commandCountry+': Verwaltung und Einfluss freiwillig aufgegeben.')}else return;if(err)return notice(err);save();commandMenu();if(free)$('article').scrollTop=0});
 const resourceSites=[{id:'iron',name:'Eisenlager Nord',resource:'Eisen',x:8,z:-17,cost:320,yield:12,color:0xc1a18d},{id:'wood',name:'Forstgebiet West',resource:'Holz',x:-22,z:18,cost:240,yield:16,color:0x83ba73},{id:'oil',name:'Ölfeld Ost',resource:'Öl',x:16,z:2,cost:450,yield:10,color:0xe4bf75}];
 function resourceLevel(id){return Math.max(0,Math.min(2,Math.floor(Number(resourceState.levels?.[id])||0)))}
 function initResourceSites(){if(!resourceState.levels||typeof resourceState.levels!=='object')resourceState.levels={};for(let r of resourceSites)resourceState.levels[r.id]=resourceLevel(r.id)}
@@ -1506,7 +1827,7 @@ function advance(){
  closePanel();
  if(free){
   let before=budget();advanceEconomy();save();
-  modal('Runde '+turn+' · Lagebericht',deltaHtml(before)+reportEvents());return
+  modal((drill?'Übung · ':'')+'Runde '+turn+' · Lagebericht',deltaHtml(before)+reportEvents());return
  }
  if(campaign.result)return endDialog();
  const c=campaign,old=budget(),fx=enemyPhase();
@@ -1848,7 +2169,7 @@ function deltaHtml(before,delta=budget().map((v,i)=>v-before[i])){
 }
 function reportEvents(){
  let ready=foreignState.proposals.filter(p=>p.status==='ready');
- return `<h3>Diplomatie</h3>${ready.map(p=>`<button data-nation="${p.n}">${p.n} · ${agreementTypes[p.k].name}</button>`).join('')||'<p>Keine offenen Angebote.</p>'}
+ return `${frontReport()}<h3>Diplomatie</h3>${ready.map(p=>`<button data-nation="${p.n}">${p.n} · ${agreementTypes[p.k].name}</button>`).join('')||'<p>Keine offenen Angebote.</p>'}
  ${commandState.history.filter(h=>h.turn===turn).map(h=>`<p>${h.msg}</p>`).join('')}
  ${free?`<details><summary>Regierungsentscheidungen · ${Object.keys(governmentProfiles).length} Länder</summary>${Object.keys(governmentProfiles).map(n=>`<p><button data-nation="${n}">${n}</button> · ${foreignState.countries[n].strategy?nationalActions[foreignState.countries[n].strategy.action]?.label||'–':'–'}</p>`).join('')}</details>`:''}
  <h3>Veyra</h3><p>${number(government.population)} Einwohner · Zufriedenheit ${Math.round(government.satisfaction)} %</p>
@@ -1871,7 +2192,7 @@ function hud(){
   if(u)view.ring.position.set(u.x,groundY(u.x,u.z)+.2,u.z)
  }
  if(!free&&!worldVisible)renderBattle();
- if(free)$('standings').innerHTML=`<h2>Runde ${turn}</h2><p>${units.length} Bodeneinheiten · ${number(government.population)} Einwohner</p>`+Object.keys(foreignProfiles).map(n=>`<button data-country="${n}" style="margin:5px">${n} · ${relations[n]}</button>`).join('')
+ if(free)$('standings').innerHTML=`<h2>${drill?'Übung · ':''}Runde ${turn}</h2><p>${units.length} Bodeneinheiten · ${number(government.population)} Einwohner</p>`+Object.keys(foreignProfiles).map(n=>`<button data-country="${n}" style="margin:5px">${n} · ${relations[n]}</button>`).join('')
 }
 function renderBattle(){
  const c=campaign,f=getSquad(),ready=c.squads.filter(usable).length;
@@ -1919,7 +2240,7 @@ function renderBattle(){
  renderMap(f)
 }
 function help(){
- modal('So spielst du NERATH',`<h3>Die Pässe von Veyra</h3>
+ modal('So spielst du NERATH',`${free?'<h3>Militärische Gebietskontrolle</h3><p>Öffne die Weltkarte und wähle ein Land. Über „Bezirke ansehen“ und „Einsatzleitung“ wählst du Ziel und Truppen. Ein Einsatz wird beim Rundenwechsel ausgewertet.</p>'+frontGuide():''}<h3>Die Pässe von Veyra</h3>
  <p>Die roten Truppen rücken von Norden vor. Verhindere drei Durchbrüche in Veyra und halte nach dem letzten Gegnerzug in Runde 8 den Westhof und das Nordwerk. Ein besetzter Aussenposten gehört dir wieder, sobald du ihn betrittst.</p>
  <h3>Dein erster Zug</h3><p>Der blaue Panzer #3 ist schon ausgewählt. Tippe auf den rot umrandeten Panzer, um ihn zu treffen. Wähle danach eine blaue Einheit und tippe auf ein türkis markiertes Feld. Die Zahl zeigt den Schaden vor dem Angriff.</p>
  <p>Infanterie zieht bis zu zwei Felder und schiesst ein Feld weit. Panzer ziehen ein Feld und schiessen zwei Felder weit. Ein Angriff, Deckung oder Versorgung beendet den Zug einer Einheit. Ein Haken zeigt den Abschluss.</p>
@@ -1947,14 +2268,14 @@ function endDialog(){
  <button data-restart="normal">Noch einmal</button> <button data-restart="hard">Schwer spielen</button> <button data-mode="frei">Freies Spiel</button>`)
 }
 function options(){
- modal('Spiel verwalten',`<p>${free?'Freies Spiel':'Kampagne · '+(campaign.hard?'Schwer':'Normal')} · Runde ${turn}</p>
- <p>${storageOK?'Der Fortschritt wird in diesem Browser automatisch gespeichert. Kampagne und freies Spiel haben getrennte Spielstände.':'Speichern ist in diesem Browser nicht möglich.'}</p>
+ modal('Spiel verwalten',`<p>${drill?'Übung':free?'Freies Spiel':'Kampagne · '+(campaign.hard?'Schwer':'Normal')} · Runde ${turn}</p>
+ <p>${drill?'Übung ohne Speicherung. Deine beiden Spielstände bleiben unberührt.':storageOK?'Der Fortschritt wird in diesem Browser automatisch gespeichert. Kampagne und freies Spiel haben getrennte Spielstände.':'Speichern ist in diesem Browser nicht möglich.'}</p>
  <button class="primary" data-mode="${free?'pass':'frei'}">${free?'Zur Kampagne':'Freies Spiel öffnen'}</button>
  <button data-act="help">Spielhilfe</button><button data-act="report">Lagebericht</button>
  ${free?'':'<h3>Neue Kampagne</h3><p>Auf „Schwer“ hat jede Welle eine zusätzliche Einheit und jeder Gegner 16 LP mehr.</p><button data-restart="normal">Normal starten</button><button data-restart="hard">Schwer starten</button>'}`)
 }
 function changeMode(mode){
- const u=new URL(location.href);u.hash='';
+ const u=new URL(location.href);u.hash='';u.searchParams.delete('uebung');
  if(mode==='frei')u.searchParams.set('spiel','frei');else u.searchParams.delete('spiel');
  location.assign(u.href)
 }
@@ -2052,8 +2373,55 @@ function nationColor(n){return diplomatic?statusOf(n).color:n.color}
 function nationDot(n){return `<i class="nationDot" style="--country:${nationColor(n)}"></i>`}
 function countryText(n){
  const c=commandState.conflicts[n.name],r=commandState.regions[n.name];
- return (n===homeland?'★ ':'')+n.name+(r?.administered?' ◆':c?.active?' ⚔':'')
+ return (n===homeland?'★ ':'')+n.name+(heldDistricts(n.name).length?' ◆':r?.administered?' ◆':c?.active?' ⚔':'')
 }
+// The regional map doubles as the objective selector. The large map and
+// diplomatic overlay retain the same areas of control without target numbers.
+function frontDetail(n){return free&&n!==homeland&&n===atlasNation&&atlasScope===n.island&&!diplomatic}
+function frontOverlay(n){
+ const detail=frontDetail(n),held=heldDistricts(n.name);
+ if(!detail&&!held.length)return '';
+ const s=islands[n.island],focus=focusDistrict(n.name),parts=[];
+ for(const d of districts[n.name].slice(0,3)){
+  const ours=held.includes(d.id),aim=detail&&focus===d.id;
+  if(!detail&&!ours)continue;
+  const fill=ours?homeland.color:aim?'#245f69':n.color;
+  const label=d.name+' · '+(ours?'Kontrolle durch Veyra':aim?'Einsatzziel':n.name);
+  parts.push(`<path data-land="${n.name}" ${detail?'data-district="'+d.id+'"':''} d="${d.path}" fill="${fill}" stroke="${aim?'#a4faff':'#302f25'}" stroke-width="${aim?1.1:.47}"><title>${label}</title></path>`);
+  if(ours)parts.push(`<path pointer-events="none" d="${d.path}" fill="url(#occupiedHatch)"/>`)
+ }
+ const line=frontEdges(n).map(([p,q])=>'M'+p.join(' ')+'L'+q.join(' ')).join('');
+ if(line)parts.push(`<g fill="none" pointer-events="none"><path stroke="#1c302f" stroke-width="1.75" d="${line}"/><path stroke="#fff2b5" stroke-width=".86" d="${line}"/></g>`);
+ if(detail)for(const d of districts[n.name].slice(0,3)){
+  const ours=held.includes(d.id),aim=d.id===focus;
+  const color=ours?'#ffd474':aim?'#a6f9ed':'#fff8df';
+  parts.push(`<g transform="translate(${d.x-s.x} ${d.z-s.z})" class="districtMark">
+    ${aim?'<circle r="5.9" fill="none" stroke="#152930" stroke-width="1.8"/><circle r="5.9" fill="none" stroke="#a6f9ed" stroke-width=".85"/>':''}
+    <circle r="4.2" fill="${color}" stroke="#152930" stroke-width=".9"/>
+    <text text-anchor="middle" y="1.92" font-size="5.5" font-family="system-ui" font-weight="750" fill="#112932">${d.id+1}</text>
+   </g>`)
+ }
+ return parts.join('')
+}
+function frontSheet(n){
+ if(!free||cityOpen)return '';
+ const k=n.name;
+ if(n===homeland){
+  const occupied=countries.filter(c=>heldDistricts(c.name).length);
+  if(!occupied.length)return '';
+  return '<div class="countryLine"><div class="eyebrow">Unter Kontrolle von Veyra</div>'+occupied.map(c=>`<button data-front-country="${c.name}">${c.name} · ${heldDistricts(c.name).length}/3 ↗</button>`).join(' ')+'</div>'
+ }
+ const detail=frontDetail(n),held=heldDistricts(k),c=commandState.conflicts[k];
+ if(!detail&&!c?.active)return '';
+ return `<div class="frontBox">
+   ${frontSummary(k)}
+   ${detail?frontList(k):'<p>'+held.map(i=>targetTitle(k,i)).join(' · ')+'</p>'}
+   ${detail?'<small>'+(held.length===3?'Alle drei Bezirke unter Kontrolle.':fieldOrder(k)?'Einsatz läuft.':'Ziel auswählen und in der Einsatzleitung freigeben.')+'</small>':''}
+   ${frontPressure(k)?'<div class="frontAlert">'+frontPressure(k)+'</div>':''}
+   ${ledgerText(k)?'<div class="frontGain">Bilanz R'+turn+' · '+ledgerText(k)+'</div>':''}
+  </div>`
+}
+
 function outline(s,i){
  const active=s.members.includes(atlasNation);
  const id='coast'+i;
@@ -2069,11 +2437,12 @@ function outline(s,i){
   </g>
   <g clip-path="url(#isle${i})">
    ${s.members.map(n=>`<path data-land="${n.name}" class="province" fill="${nationColor(n)}" d="${n.poly}"><title>${n.name} · ${statusOf(n).label}</title></path>`).join('')}
+   ${s.members.map(frontOverlay).join('')}
    ${reliefImage}
    <g pointer-events="none" fill="none">
    ${s.members.map(n=>`<path stroke="#ffeec6" stroke-width=".44" d="${n.poly}"/>`).join('')}
    ${s.members.filter(n=>commandState.conflicts[n.name]?.active).map(n=>`<path stroke="#6f231b" stroke-width="1.6" stroke-dasharray="3 1.5" d="${n.poly}"/>`).join('')}
-   ${active?`<path d="${atlasNation.poly}" stroke="#13252b" stroke-width="3.3"/><path d="${atlasNation.poly}" stroke="#fff5cc" stroke-width="1.9"/><path d="${atlasNation.poly}" fill="url(#chosenStripe)"/>`:''}
+   ${active&&!frontDetail(atlasNation)?`<path d="${atlasNation.poly}" stroke="#13252b" stroke-width="3.3"/><path d="${atlasNation.poly}" stroke="#fff5cc" stroke-width="1.9"/><path d="${atlasNation.poly}" fill="url(#chosenStripe)"/>`:''}
    </g>
   </g>
   <use href="#${id}" fill="none" stroke="#fff1bf" stroke-width=".64" pointer-events="none"/>
@@ -2113,6 +2482,7 @@ function atlasMap(){
  const state=Object.values(commandState.conflicts).some(c=>c.active);
  const visible=zoom?s.members:countries;
  const grid=`<defs>
+  <pattern id="occupiedHatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0V3" stroke="#604118" stroke-width="1.7" opacity=".64"/></pattern>
   <pattern id="oceanGrid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" stroke="#caeee9" stroke-width=".32" opacity=".24" fill="none"/></pattern>
   <pattern id="chosenStripe" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V4" stroke="#fff" stroke-width="1.3" opacity=".31"/></pattern>
  </defs>`;
@@ -2127,7 +2497,8 @@ function atlasMap(){
   '<span class="keyBit"><em>★</em> Dein Land</span><span class="keyBit"><i style="background:repeating-linear-gradient(115deg,#b1c8bf 0 2px,#516970 2px 4px)"></i>Auswahl</span>'+
   (zoom?'<span class="keyBit"><em>●</em> Hauptstadt</span>':'<span class="keyBit">12 Länder · 3 Inseln</span>'))+
   (state?'<span class="keyBit">⚔ Konflikt</span>':'')+
-  (Object.values(commandState.regions).some(r=>r.administered)?'<span class="keyBit">◆ Zone unter Veyra</span>':'');
+  (frontDetail(atlasNation)?'<span class="keyBit"><em>①</em> Bezirk auswählen</span>':'')+
+  (visible.some(n=>heldDistricts(n.name).length)?'<span class="keyBit"><i style="background:repeating-linear-gradient(50deg,#eac161 0 3px,#876131 3px 5px)"></i>◆ Veyra besetzt · helle Frontlinie</span>':Object.values(commandState.regions).some(r=>r.administered)?'<span class="keyBit">◆ Zone unter Veyra</span>':'');
  $('politicsMode').setAttribute('aria-pressed',String(diplomatic));
  $('scopes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.scope===atlasScope)))
 }
@@ -2156,11 +2527,16 @@ function countrySheet(){
   ${stat('Staatsgebiet',owned)}
   ${stat('Verwaltung',r?.administered?k+' und Veyra (Zone)':k)}
   ${home?stat('Einwohner',number(government.population)):stat('Beziehung',relationsText)}
-  ${war?`<div class="countryLine">${stat('Einfluss von Veyra',r.influence+'/100')}<p class="warn">${zone}</p></div>`:''}
+  ${frontSheet(n)}
+  ${war&&!free?`<div class="countryLine">${stat('Einfluss von Veyra',r.influence+'/100')}<p class="warn">${zone}</p></div>`:''}
   ${home&&campaign?`<div class="countryLine"><div class="eyebrow">Heimatfront</div><p class="note">${outpost(21)}<br>${outpost(25)}</p></div>`:''}
   ${home&&!campaign?stat('Bodeneinheiten',units.length):''}
   ${!home?`<div class="countryLine">${stat('Einwohner',number(foreignState.countries[k].population))}${stat('Verträge',links.join(' · ')||'Keine')}${free?stat('Regierungsziel',governmentProfiles[k].goal):''}</div>`:''}${holdings(n)}`;
  $('countryButtons').innerHTML=`<button id="cityOnly" class="primary" data-city-toggle aria-pressed="${cityOpen}">${cityOpen?'Zur Weltkarte':'Stadtansicht'}</button><button data-chart-action="show">In 3D ansehen</button>${home?'<button data-chart-action="government">Verwaltung</button><button data-chart-action="council">Staatsrat</button>':'<button data-chart-action="diplomacy">Diplomatie</button><button data-chart-action="operations">Einsatzleitung</button>'}`;
+ if(free&&!home&&!cityOpen){
+  if(!frontDetail(n))$('countryButtons').innerHTML+='<button class="wide" data-front-country="'+k+'">Bezirke ansehen ↗</button>';
+  else $('countryButtons').innerHTML=`<button class="primary" data-chart-action="operations">Einsatzleitung</button><button data-chart-action="diplomacy">Diplomatie</button><button id="cityOnly" data-city-toggle>Stadtansicht</button><button data-chart-action="show">In 3D ansehen</button>`
+ }
  $('countryPicker').innerHTML='<div class="eyebrow">Land auswählen</div>'+countries.map(c=>`<button data-land="${c.name}" aria-pressed="${c===n}">${nationDot(c)}${countryText(c)}</button>`).join('')
 }
 function chooseCountry(n,focus=false){
@@ -2174,7 +2550,7 @@ function openAtlas(n=atlasNation,regional=false,city=false){
  if(!n)n=homeland;
  closePanel();hideModal();$('tip').hidden=true;setCityMode(city);
  diplomatic=false;atlasScope=regional?n.island:-1;
- $('atlasRound').textContent='Nerath · Runde '+turn;
+ $('atlasRound').textContent=(drill?'Übung · ohne Speicherung · R':'Nerath · Runde ')+turn;
  $('atlas').showModal();$('atlas').scrollTop=0;
  chooseCountry(n)
 }
@@ -2192,6 +2568,14 @@ $('atlas').addEventListener('keydown',e=>{
 $('atlas').addEventListener('click',e=>{
  const b=e.target.closest('[data-land],button');if(!b)return;
  const d=b.dataset;
+ if(d.frontCountry){
+  const n=countryByName(d.frontCountry);diplomatic=false;atlasScope=n.island;chooseCountry(n);$('atlas').scrollTop=0;$('countrySheet').scrollTop=0;return
+ }
+ if(d.district!==undefined){
+  const n=countryByName(d.land)||atlasNation;
+  if(changeTarget(n.name,+d.district))chooseCountry(n);
+  return
+ }
  if(d.cityToggle!==undefined||d.cityBack!==undefined)return toggleCity(!cityOpen);
  if(d.cityStep){
   const i=(countries.indexOf(atlasNation)+Number(d.cityStep)+countries.length)%countries.length;
@@ -2239,6 +2623,8 @@ new ResizeObserver(([entry])=>{
 
 
 function bind(){
+ $('training').hidden=!drill;
+ $('endDrill').onclick=()=>changeMode('frei');
  $('figures').onclick=toggleFigures;
  $('swap').onclick=()=>worldVisible?showView(false):openWorld();
  $('toWorld').onclick=openWorld;
@@ -2260,9 +2646,10 @@ function bind(){
  });
  $('modal').addEventListener('change',e=>{
   if(!e.target.hasAttribute('data-command-unit'))return;
+  if(free)return frontEstimate();
   const ids=Array.from($('modalBody').querySelectorAll('[data-command-unit]:checked')).map(el=>+el.dataset.commandUnit);
   const q=commandQuote(ids),enemy=foreignState.countries[commandCountry];
-  const resistance=25+enemy.security*.6+enemy.industry*.15;
+  const resistance=enemyResistance(enemy);
   $('estimate').textContent=q?`Stärke ${q.power.toFixed(1)} · Widerstand aktuell ${resistance.toFixed(1)} · Bedarf ${q.food} Nahrung und ${q.oil} Öl.${q.power>=resistance?' Vorteil möglich.':' Der Gegner ist stärker.'}`:'Einheiten für eine Prognose auswählen.'
  });
  document.addEventListener('click',e=>{
@@ -2297,7 +2684,11 @@ $('campaign').hidden=free;$('sandbox').hidden=!free;
 if(!free)paintPass();
 hud();
 const initialCity=location.hash?.startsWith('#stadt=')?countryByName(location.hash.slice(7)):null;
-if(location.hash==='#weltkarte'||initialCity){
+const firstFront=free&&location.hash?.startsWith('#front=')?countryByName(location.hash.slice(7)):null;
+if(firstFront||drill&&!initialCity&&location.hash!=='#weltkarte'){
+ openAtlas(firstFront||'Solkar',true)
+}
+else if(location.hash==='#weltkarte'||initialCity){
  openAtlas(initialCity||homeland,false,!!initialCity);
  if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.pathname+location.search);
 }
@@ -2428,50 +2819,66 @@ function coastalWater(){
 coastalWater();
 
 let tintOn=true;
-const terrainLayers=surfaces.map((surface,i)=>{
+const terrainLayers=surfaces.map(surface=>{
  const {position,color}=surface.geometry.attributes;
  const natural=color.array.slice(),tinted=color.array.slice();
- const rgb=new THREE.Color(),hue=new THREE.Color();
- for(let v=0;v<position.count;v++){
-  if(position.getY(v)<=seaLevel)continue;
-  const n=nationAt(position.getX(v),position.getZ(v),i);
-  const factor=Math.max(.5,Math.min(.87,.78-position.getY(v)*.018));
-  rgb.fromBufferAttribute(color,v).lerp(hue.set(n.color),factor).toArray(tinted,v*3)
- }
- return {color,natural,tinted}
+ return {position,color,natural,tinted}
 });
+function updateTint(){
+ const rgb=new THREE.Color(),hue=new THREE.Color();
+ terrainLayers.forEach(({position,natural,tinted},i)=>{
+  for(let v=0;v<position.count;v++){
+   if(position.getY(v)<=seaLevel)continue;
+   const x=position.getX(v),z=position.getZ(v),n=controllerAt(nationAt(x,z,i),x,z);
+   const factor=Math.max(.5,Math.min(.87,.78-position.getY(v)*.018));
+   rgb.fromArray(natural,v*3).lerp(hue.set(n.color),factor).toArray(tinted,v*3)
+  }
+ })
+}
 function mapColors(){
  for(const {color,natural,tinted} of terrainLayers){color.array.set(tintOn?tinted:natural);color.needsUpdate=true}
  $('territoryTint').textContent='Länderfarben: '+(tintOn?'An':'Aus')
 }
-mapColors();
 $('territoryTint').onclick=()=>{tintOn=!tintOn;mapColors()};
-function borderStrips(width,offset,color){
+function borderStrips(width,offset,color,front=false){
  const verts=[];
- for(let s of islands)for(let n of s.members){
+ for(const s of islands)for(const n of s.members){
   const poly=borderPolygon(n);
-  for(let j=0;j<poly.length;j++){
-   const a=poly[j],b=poly[(j+1)%poly.length];
+  const edges=front?frontEdges(n):poly.map((p,j)=>[p,poly[(j+1)%poly.length]]);
+  for(const [a,b] of edges){
    const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-   if(len<.01||dx<-.00001||(Math.abs(dx)<.00001&&dz<0))continue;
+   if(len<.01||!front&&(dx<-.00001||(Math.abs(dx)<.00001&&dz<0)))continue;
    if(Math.abs((a[0]+b[0])/2)>=s.w/2-.001||Math.abs((a[1]+b[1])/2)>=s.h/2-.001)continue;
    const count=Math.ceil(len/.55);
    function corner(k,dir){
     const x=s.x+a[0]+dx*k/count-dz/len*dir*width/2,z=s.z+a[1]+dz*k/count+dx/len*dir*width/2;
-    return [x,s.altitude(x,z)+offset,z]
+    return [x,cityGround[n.island](x,z)+offset,z]
    }
    for(let k=0;k<count;k++){
     const p=corner(k,1),q=corner(k,-1),r=corner(k+1,-1),t=corner(k+1,1);
-    if(Math.min(p[1],r[1])<seaLevel+offset)continue;
+    if(Math.min(p[1],q[1],r[1],t[1])<seaLevel+offset)continue;
     verts.push(...p,...q,...r,...r,...t,...p)
    }
   }
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
  const strip=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide}));
- worldRoot.add(strip)
+ worldRoot.add(strip);return strip
 }
 borderStrips(.83,.24,0x2a393d);borderStrips(.39,.30,0xffedb7);
+let oldFront=null,lines=[];
+function syncFront(){
+ const key=frontKey();if(key===oldFront)return;
+ oldFront=key;updateTint();mapColors();
+ for(const mesh of lines){worldRoot.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
+ lines=[];
+ if(!countries.some(n=>heldDistricts(n.name).length))return;
+ lines=[borderStrips(1.33,.33,0x472b1f,true),borderStrips(.8,.38,0xffbf3c,true)];
+ for(const mesh of lines)mesh.name='occupation-front'
+}
+syncFront();
+
+
 const nameTags=countries.map(n=>{
  const node=document.createElement('button');node.className='countryTag'+(n===homeland?' homeTag':'');
  node.dataset.tag=n.name;node.style.setProperty('--country',n.color);
@@ -2512,7 +2919,8 @@ function positionNames(){
 function pickTerritory(){
  const hit=ray.intersectObjects(surfaces,false)[0];
  if(!hit||toLogical(hit.point.y)<=seaLevel)return;
- const n=nationAt(toLogical(hit.point.x),toLogical(hit.point.z),surfaces.indexOf(hit.object));
+ const x=toLogical(hit.point.x),z=toLogical(hit.point.z),n=nationAt(x,z,surfaces.indexOf(hit.object));
+ if(free&&n!==homeland)changeTarget(n.name,districtAt(n,x,z).id);
  openAtlas(n,true)
 }
 
@@ -2599,7 +3007,8 @@ const opGeometry=new THREE.OctahedronGeometry(.8),opRingGeometry=new THREE.RingG
 const operationSlots=[];
 for(let i=0;i<3;i++){let g=new THREE.Group();operationVisuals.add(g);let ringMaterial=new THREE.MeshBasicMaterial({color:0xe4bf80,transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide});let halo=new THREE.Mesh(opRingGeometry,ringMaterial);halo.rotation.x=-Math.PI/2;g.add(halo);let tokens=[];for(let k of ['ground','air','sea']){let token=new THREE.Mesh(opGeometry,opMaterials[k]);g.add(token);tokens.push({token,k})}g.visible=false;operationSlots.push({g,halo,tokens})}
 function operationGroups(m){let counts={ground:0,air:0,sea:0};for(let id of m.ids){if(id>=2000001)counts.sea++;else if(id>=1000001)counts.air++;else counts.ground++}return counts}
-function operationLayout(m,now){let n=[...nations,...remoteRegions].find(n=>n.name===m.n);if(!n)return null;let y=nations.includes(n)?groundY(n.x,n.z):regionalHeight(n.x,n.z,...(n.z>100?[-35,210,2]:[218,-18,1]));let counts=operationGroups(m);return {x:n.x,y:y+16,z:n.z,counts,phase:now*.0012}}
+function operationLayout(m,now){let n=[...nations,...remoteRegions].find(n=>n.name===m.n);if(!n)return null;const p=free?districts[m.n][missionDistrict(m)]||n:n;
+ let y=cityGround[n.island](p.x,p.z);let counts=operationGroups(m);return {x:p.x,y:y+16,z:p.z,counts,phase:now*.0012}}
 function animateOperations(now){operationVisuals.visible=showMissionLayer;territoryMarkers.visible=showMissionLayer;for(let i=0;i<operationSlots.length;i++){let slot=operationSlots[i],m=commandState.missions[i],p=m?operationLayout(m,now):null;slot.g.visible=!!p;if(!p)continue;slot.g.position.set(p.x,p.y,p.z);slot.halo.scale.setScalar(1+.12*Math.sin(now*.004));for(let j=0;j<slot.tokens.length;j++){let {token,k}=slot.tokens[j],count=p.counts[k],a=p.phase+j*Math.PI*2/3;token.visible=count>0;if(!count)continue;token.position.set(Math.cos(a)*5,1.5+(k==='air'?2:0),Math.sin(a)*5);token.rotation.y=a;token.scale.setScalar(1+Math.min(count,5)*.12)}}}
 $('mapLayer').onclick=()=>{showMissionLayer=!showMissionLayer;$('mapLayer').textContent='Einsatzanzeige: '+(showMissionLayer?'An':'Aus')};
 let graphicsMode=0;function applyGraphics(){let ratio=graphicsMode===1?1:graphicsMode===2?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.6);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=graphicsMode!==1;renderer.shadowMap.needsUpdate=true;$('graphics').textContent='Grafik: '+['Auto','Sparsam','Detail'][graphicsMode]}
@@ -2702,7 +3111,7 @@ let raf=0;
 function resume(){lastProjection='';if(!raf&&worldVisible&&!document.hidden){last=performance.now();raf=requestAnimationFrame(animate)}}
 document.addEventListener('visibilitychange',resume);
 canvas.addEventListener('webglcontextlost',()=>stopWorld(new Error('WebGL')));
-return {resume,setResourceLayer,refreshCity,refreshDefence,syncSiteModels,rebuildFreight,unitModel,addBuilding(b){b.obj=building(b.x,b.z,b.type,b.name);makeLabel(b.name,b.x,b.z)},ring};
+return {resume,syncFront,setResourceLayer,refreshCity,refreshDefence,syncSiteModels,rebuildFreight,unitModel,addBuilding(b){b.obj=building(b.x,b.z,b.type,b.name);makeLabel(b.name,b.x,b.z)},ring};
 
 
 }

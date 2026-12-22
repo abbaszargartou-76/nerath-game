@@ -87,5 +87,26 @@ async function test(){
  assert(!groups()[0].children.find(x=>x.name==='windows').visible);
  assert.equal(frames,4);
  console.log('PASS Three.js r169 scene construction, four render calls, detail switching, lighting, mesh disposal and construction refresh (WebGL renderer stub)');
+ const root=scene.children.find(x=>x.isGroup);
+ const lines=()=>root.children.filter(o=>o.name==='occupation-front');
+ const west=root.children.find(o=>o.geometry?.parameters?.width===138&&o.geometry?.attributes?.color);
+ const natural=west.geometry.attributes.color.array.slice();
+ world.run("$('territoryTint').onclick()");
+ const political=west.geometry.attributes.color.array.slice();
+ assert.notDeepEqual(political,natural);
+ world.run('declareConflict("Solkar");territoryResult("Solkar",true,1);save()');world.frame();
+ assert.notDeepEqual(west.geometry.attributes.color.array,political);
+ assert.equal(lines().length,2);
+ const gold=lines()[1];
+ assert(gold.geometry.attributes.position.count>0);
+ assert(gold.geometry.attributes.position.array.every(Number.isFinite));
+ let lineDisposed=0;
+ for(const part of [gold.geometry,gold.material])part.addEventListener('dispose',()=>lineDisposed++);
+ world.run("save()");assert.equal(lines()[1],gold);
+ world.run("$('territoryTint').onclick()");assert.deepEqual(west.geometry.attributes.color.array,natural);
+ world.run('territoryRelease("Solkar");save()');world.frame();
+ assert.equal(lineDisposed,2);assert.equal(lines().length,0);
+ world.run("$('territoryTint').onclick()");assert.deepEqual(west.geometry.attributes.color.array,political);
+ console.log('PASS dynamic 3D control colours, stable geometry, front line disposal, restoration of political and natural terrain');
 }
 test().catch(err=>{console.error(err);process.exitCode=1});

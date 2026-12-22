@@ -5,10 +5,10 @@ const fs=require('node:fs');const vm=require('node:vm');const path=require('node
 const current=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const baseline=process.env.NERATH_BASELINE?fs.readFileSync(process.env.NERATH_BASELINE,'utf8'):null;
 const FREE='nerath3d',PASS='nerath.passes.v1';
-function boot(html,free,storage=new Map()){
+function boot(html,free,storage=new Map(),extra=""){
  const nodes=new Map(),make=()=>({style:{},classList:{toggle(){},remove(){},add(){}},addEventListener(){},querySelectorAll(){return []},focus(){},setAttribute(){},append(){},remove(){}});
  const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)},querySelectorAll(){return []},addEventListener(){}};
- const ctx=vm.createContext({URL,location:{href:'https://nerath.test/'+(free?'?spiel=frei':'')},document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},setTimeout(){},clearTimeout(){},console});
+ const ctx=vm.createContext({URL,location:{href:'https://nerath.test/'+(free?'?spiel=frei'+extra:'')},document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},setTimeout(){},clearTimeout(){},console});
  vm.runInContext('let seed=123456;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)',ctx);
  let src=html.split('<script type="module">')[1].split('</script>')[0];
  // Execute the actual game code, excluding only startup rendering; all saved
@@ -19,6 +19,8 @@ function boot(html,free,storage=new Map()){
  vm.runInContext(src,ctx);
  const run=s=>vm.runInContext(s,ctx);return {run,read:k=>JSON.parse(storage.get(k)),storage,html:id=>doc.getElementById(id).innerHTML};
 }
+module.exports={boot,current,baseline,FREE,PASS};
+if(require.main===module){
 let pass=boot(current,false);pass.run('save()');let old=baseline&&boot(baseline,false);if(old)old.run('save()');
 for(let i=0;i<8&&!pass.read(PASS).campaign.result;i++){
  pass.run('advance()');if(old){old.run('advance()');assert.deepEqual(pass.read(PASS),old.read(PASS),'exact campaign state after turn '+i)}
@@ -45,3 +47,4 @@ const decisionKinds=new Set();for(let i=0;i<60;i++){
 }
 const long=game.read(FREE);game=boot(current,true,game.storage);game.run('save()');assert.deepEqual(game.read(FREE),long);assert.deepEqual(game.read(PASS),passData);
 console.log('PASS previous save, independent campaign storage, 12 countries, scarcity/conflict responses, unratified offers, one decision per turn, 60 rounds, reload');console.log('Decision types exercised:',[...decisionKinds].join(', '));
+}
